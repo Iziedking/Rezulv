@@ -32,7 +32,7 @@ export function LogoLoader({
       <div className="flex flex-col items-center">
         <Mark className={cx('text-text animate-mark-bounce', dims.mark)} />
         <span
-          className={cx('bg-ember animate-mark-floor mt-3 block h-[3px] rounded-full', dims.floor)}
+          className={cx('bg-sage animate-mark-floor mt-3 block h-[3px] rounded-full', dims.floor)}
         />
       </div>
       {label ? <span className="label text-faint">{label}</span> : null}

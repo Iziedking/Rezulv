@@ -17,8 +17,8 @@ export function Card({
   href?: string
 }) {
   const base = cx(
-    'block rounded-[14px] border border-line bg-surface p-4 transition-colors',
-    href && 'active:border-line-bright hover:border-line-bright',
+    'block-outlined bg-surface block p-4',
+    href && 'lift',
     className,
   )
   return href ? (
@@ -58,10 +58,10 @@ export function Identifier({
 }
 
 const TONES = {
-  neutral: 'border-line bg-surface-2 text-muted',
-  ember: 'border-ember/40 bg-ember/10 text-ember',
-  danger: 'border-danger/40 bg-danger/10 text-danger',
-  warn: 'border-warn/40 bg-warn/10 text-warn',
+  neutral: 'bg-surface text-muted',
+  sage: 'bg-sage text-ink',
+  danger: 'bg-danger text-bone',
+  warn: 'bg-warn text-ink',
 } as const
 
 export function Pill({
@@ -76,7 +76,7 @@ export function Pill({
   return (
     <span
       className={cx(
-        'label inline-flex items-center gap-1 rounded-full border px-2 py-1',
+        'label inline-flex items-center gap-1 rounded-full px-2.5 py-1',
         TONES[tone],
         className,
       )}
@@ -95,17 +95,19 @@ export function Button({
   variant?: 'primary' | 'ghost' | 'danger'
 }) {
   const styles = {
-    primary: 'bg-ember text-ink font-semibold active:bg-ember-dim disabled:bg-line disabled:text-faint',
-    ghost:
-      'border border-line bg-transparent text-text active:bg-surface-2 disabled:text-faint disabled:border-line',
-    danger: 'border border-danger/50 bg-danger/10 text-danger active:bg-danger/20',
+    primary: 'bg-sage text-ink disabled:bg-surface-2 disabled:text-faint',
+    ghost: 'bg-surface text-text disabled:text-faint',
+    danger: 'bg-danger text-bone',
   }[variant]
 
   return (
     <button
       {...rest}
       className={cx(
-        'inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[12px] px-4 text-[15px] transition-colors disabled:cursor-not-allowed',
+        // Disabled loses the shadow and the hover entirely: a button that still
+        // looks liftable but does nothing is worse than one that looks inert.
+        'lift inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full px-5 text-[15px] font-semibold disabled:cursor-not-allowed',
+        
         styles,
         className,
       )}
@@ -129,7 +131,7 @@ export function Empty({
   action?: ReactNode
 }) {
   return (
-    <div className="rounded-[14px] border border-dashed border-line px-5 py-10 text-center">
+    <div className="rounded-[18px] border-2 border-dashed border-line-bright px-5 py-10 text-center">
       <p className="display text-[17px] text-text">{title}</p>
       <p className="mx-auto mt-2 max-w-[36ch] text-[14px] leading-relaxed text-muted">{body}</p>
       {action ? <div className="mt-5">{action}</div> : null}
@@ -140,7 +142,7 @@ export function Empty({
 /** Failure states name what broke, rather than showing a spinner forever. */
 export function ErrorNote({ children }: { children: ReactNode }) {
   return (
-    <div className="rounded-[12px] border border-danger/40 bg-danger/10 px-4 py-3 text-[14px] leading-relaxed text-danger">
+    <div className="rounded-[14px] bg-danger px-4 py-3 text-[14px] leading-relaxed text-bone">
       {children}
     </div>
   )
@@ -150,18 +152,23 @@ export function PageHeader({
   title,
   subtitle,
   right,
+  back,
 }: {
   title: string
   subtitle?: string
   right?: ReactNode
+  back?: ReactNode
 }) {
   return (
-    <header className="flex items-start justify-between gap-4 px-5 pt-6 pb-4">
-      <div className="min-w-0">
-        <h1 className="display text-[26px] leading-tight text-text">{title}</h1>
-        {subtitle ? <p className="mt-1 text-[14px] text-muted">{subtitle}</p> : null}
+    <header className="px-5 pt-5 pb-4">
+      {back ? <div className="mb-4">{back}</div> : null}
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="display text-[26px] leading-tight text-text">{title}</h1>
+          {subtitle ? <p className="mt-1 text-[14px] text-muted">{subtitle}</p> : null}
+        </div>
+        {right}
       </div>
-      {right}
     </header>
   )
 }
