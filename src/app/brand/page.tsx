@@ -8,9 +8,9 @@ export const metadata: Metadata = {
 }
 
 /**
- * The brand sheet, rendered live with Archivo loaded.
+ * The brand sheet, rendered live with Bricolage Grotesque loaded.
  *
- * Exists because the exported SVG lockups reference Archivo by name and only
+ * Exists because the exported SVG lockups reference Bricolage Grotesque by name and only
  * render correctly where that font is installed. Screenshotting this page is
  * the reliable way to get a clean lockup at any size.
  */

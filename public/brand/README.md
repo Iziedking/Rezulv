@@ -21,7 +21,7 @@ as a continuation rather than as a second mark laid on top.
 | `rezulv-icon-512.png` | app icon, ink squircle, for store and launcher listings |
 | `rezulv-icon-1024.png` | same at 1024, for anywhere that wants the larger source |
 
-The live lockup also renders at `/brand` with Archivo loaded, which is the
+The live lockup also renders at `/brand` with Bricolage Grotesque loaded, which is the
 easiest way to take a clean screenshot at any size.
 
 ## Colours
@@ -44,7 +44,7 @@ and fails at any size.
 
 ## Type
 
-- Display: **Archivo** 700, tracked in at `-0.03em` for the wordmark
+- Display: **Bricolage Grotesque** 700, tracked in at `-0.03em` for the wordmark
 - Body: Geist Sans · Mono: Geist Mono
 
 Mono is not decorative. Every on-chain identifier renders in it, which is how a

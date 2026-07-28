@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Archivo, Geist, Geist_Mono } from 'next/font/google'
+import { Bricolage_Grotesque, Geist, Geist_Mono } from 'next/font/google'
 import { AppLaunch } from '@/components/app-launch'
 import { NimiqProvider } from '@/components/nimiq-provider'
 import { SiteFooter } from '@/components/site-footer'
@@ -9,9 +9,15 @@ import './globals.css'
 
 const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] })
 const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'] })
-// Archivo, not Inter. Inter as a display face is the house style of every
-// generated landing page on the internet.
-const archivo = Archivo({ variable: '--font-display', subsets: ['latin'], weight: ['600', '700'] })
+// Bricolage Grotesque, not Inter and not another anonymous grotesque. It has
+// actual drawing in it: flat-cut terminals, a tight bowl on the R, and an
+// optical-size axis that keeps the big hero from going limp. The display face
+// is the only place this product gets to have a voice, so it uses one.
+const bricolage = Bricolage_Grotesque({
+  variable: '--font-display',
+  subsets: ['latin'],
+  weight: ['600', '700', '800'],
+})
 
 export const metadata: Metadata = {
   title: 'Rezulv — results, not intentions',
@@ -49,7 +55,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${archivo.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${bricolage.variable} h-full antialiased`}
     >
       <body className="min-h-full">
         <AppLaunch />

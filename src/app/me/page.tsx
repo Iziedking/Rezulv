@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { LogoLoader } from '@/components/logo-loader'
 import { useNimiq } from '@/components/nimiq-provider'
 import { StreakGrid } from '@/components/streak-grid'
+import { AMBER, APRICOT, CATEGORY_LABEL, PEACH, SAND, toneFor } from '@/components/tones'
 import { Button, Card, Empty, ErrorNote, Identifier, Label, PageHeader, Pill } from '@/components/ui'
 import { api } from '@/lib/client/api-client'
 import { lunaToNim } from '@/lib/scoring'
@@ -12,6 +13,7 @@ import { lunaToNim } from '@/lib/scoring'
 interface Run {
   slug: string
   title: string
+  category: string
   durationDays: number
   targetCheckins: number
   stakeLuna: string
@@ -166,23 +168,38 @@ export default function ProfilePage() {
           <LogoLoader size="sm" />
         ) : (
           <>
+            {/* The numbers are the reward, so they get the colour. Walking the
+                ramp rather than picking four tones at random keeps the row
+                reading as one object. */}
             {me.totals ? (
               <div className="grid grid-cols-4 gap-2">
-                <Stat label="XP" value={String(me.totals.xp)} accent />
-                <Stat label="Runs" value={String(me.totals.challenges)} />
-                <Stat label="Done" value={String(me.totals.finished)} />
-                <Stat label="Best" value={String(me.totals.bestStreak)} />
+                <ToneStat label="XP" value={String(me.totals.xp)} tone={APRICOT} />
+                <ToneStat label="Runs" value={String(me.totals.challenges)} tone={PEACH} />
+                <ToneStat label="Done" value={String(me.totals.finished)} tone={AMBER} />
+                <ToneStat label="Best" value={String(me.totals.bestStreak)} tone={SAND} />
               </div>
             ) : null}
 
             <section>
               <h2 className="display pb-3 text-[17px] text-text">Badges</h2>
               <div className="flex flex-wrap gap-2">
-                {me.badges.map((b) => (
-                  <Pill key={b.id} tone={b.earned ? 'ember' : 'neutral'}>
-                    {b.label}
-                  </Pill>
-                ))}
+                {me.badges.map((b) =>
+                  // An earned badge is filled and an unearned one is an empty
+                  // outline, so the wall reads at a glance instead of needing
+                  // the colours compared.
+                  b.earned ? (
+                    <span
+                      key={b.id}
+                      className={`label text-ink rounded-full px-3 py-1.5 ${AMBER}`}
+                    >
+                      {b.label}
+                    </span>
+                  ) : (
+                    <Pill key={b.id} tone="neutral">
+                      {b.label}
+                    </Pill>
+                  ),
+                )}
               </div>
             </section>
 
@@ -201,18 +218,21 @@ export default function ProfilePage() {
               ) : (
                 <div className="flex flex-col gap-3">
                   {me.runs.map((run) => (
-                    <Card key={run.slug} href={`/c/${run.slug}`}>
+                    <Link
+                      key={run.slug}
+                      href={`/c/${run.slug}`}
+                      className={`text-ink block rounded-[14px] p-4 transition-transform duration-100 hover:-translate-y-0.5 ${toneFor(run.category)}`}
+                    >
                       <div className="flex items-start justify-between gap-3">
-                        <h3 className="display text-[16px] leading-snug text-text">{run.title}</h3>
-                        {run.completed ? (
-                          <Pill tone="ember">Done</Pill>
-                        ) : run.hasEnded ? (
-                          <Pill tone="danger">Missed</Pill>
-                        ) : run.checkedInToday ? (
-                          <Pill tone="ember">Today done</Pill>
-                        ) : (
-                          <Pill tone="warn">Today open</Pill>
-                        )}
+                        <div className="min-w-0">
+                          <Label className="text-ink/60">
+                            {CATEGORY_LABEL[run.category] ?? run.category}
+                          </Label>
+                          <h3 className="display text-ink mt-1 text-[16px] leading-snug">
+                            {run.title}
+                          </h3>
+                        </div>
+                        <RunStatus run={run} />
                       </div>
 
                       <div className="mt-3">
@@ -220,18 +240,19 @@ export default function ProfilePage() {
                           durationDays={run.durationDays}
                           checkinDays={run.checkinDays}
                           todayIndex={run.todayIndex}
+                          onTone
                         />
                       </div>
 
-                      <div className="border-line mt-3 flex gap-5 border-t pt-3">
-                        <Stat label="Streak" value={String(run.currentStreak)} bare accent />
-                        <Stat
+                      <div className="border-ink/15 mt-3 flex gap-5 border-t pt-3">
+                        <ToneStat label="Streak" value={String(run.currentStreak)} bare />
+                        <ToneStat
                           label="Progress"
                           value={`${run.checkinCount}/${run.targetCheckins}`}
                           bare
                         />
                         {BigInt(run.stakeLuna) > 0n ? (
-                          <Stat
+                          <ToneStat
                             label="Stake"
                             value={
                               run.stakeStatus === 'confirmed'
@@ -242,7 +263,7 @@ export default function ProfilePage() {
                           />
                         ) : null}
                       </div>
-                    </Card>
+                    </Link>
                   ))}
                 </div>
               )}
@@ -254,25 +275,45 @@ export default function ProfilePage() {
   )
 }
 
-function Stat({
+/**
+ * The one status chip on a run card.
+ *
+ * Ink for anything good, because ember on apricot is unreadable and ink is the
+ * strongest thing available on every card colour. Missed keeps danger, since it
+ * is the one state that has to stop the eye.
+ */
+function RunStatus({ run }: { run: Run }) {
+  const [text, className] = run.completed
+    ? ['Done', 'bg-ink text-ember']
+    : run.hasEnded
+      ? ['Missed', 'bg-danger text-ink']
+      : run.checkedInToday
+        ? ['Today done', 'bg-ink text-ember']
+        : ['Today open', 'border border-ink/30 text-ink/75']
+
+  return (
+    <span className={`label shrink-0 rounded-full px-2 py-1 ${className}`}>{text}</span>
+  )
+}
+
+/** A stat rendered in ink, for the warm tiles and cards. */
+function ToneStat({
   label,
   value,
-  accent,
+  tone,
   bare,
 }: {
   label: string
   value: string
-  accent?: boolean
+  tone?: string
   bare?: boolean
 }) {
   const content = (
     <>
-      <Label>{label}</Label>
-      <div className={`mt-1 font-mono text-[15px] ${accent ? 'text-ember' : 'text-text'}`}>
-        {value}
-      </div>
+      <Label className="text-ink/60">{label}</Label>
+      <div className="text-ink mt-1 font-mono text-[15px]">{value}</div>
     </>
   )
   if (bare) return <div>{content}</div>
-  return <div className="border-line bg-surface rounded-[12px] border px-3 py-3">{content}</div>
+  return <div className={`rounded-[12px] px-3 py-3 ${tone}`}>{content}</div>
 }

@@ -202,6 +202,35 @@ landing, and it honours `prefers-reduced-motion`.
 Danger sits on the rose side of red at `#FF3B5C`. A warmer red next to an orange
 accent reads as a louder version of the brand rather than as a failure.
 
+### Category colours
+
+Feed cards carry a solid colour per category with ink text, so the browse page
+reads as a deck rather than as six grey slabs.
+
+These are not five unrelated hues. They are one ramp through ember's own family,
+from palest to most grounded:
+
+| Category | Colour | |
+|---|---|---|
+| Wellness | `#EFDCB0` | sand, the calmest |
+| Learning | `#FFCAA8` | peach |
+| Productivity | `#F8BE4C` | amber |
+| Fitness | `#FF9D63` | apricot, the most energetic |
+| Finance | `#E08A5E` | clay, the most grounded |
+
+Together the feed reads as one brand rather than as a paint chart, which a
+rainbow of greens and blues never could however well each colour behaved alone.
+Every one is kept lighter or earthier than ember itself, so the accent stays the
+most electric orange in the product and never competes with a card.
+
+All five clear 7:1 against ink, which is why the text on them is ink rather than
+a compromise.
+
+The entry-fee chip is an ink pill with ember text rather than an ember pill.
+With the whole deck warm, hue alone can no longer carry the money signal, so it
+is carried by contrast instead: ink reads as "this one costs something" on every
+card colour without needing five variants of the chip.
+
 ### The mark
 
 An **R whose leg does not stop**. It descends the way any R's leg does, reaches
@@ -211,7 +240,7 @@ R at sixteen pixels and the ember upstroke reads as a continuation rather than
 as a second mark laid on top.
 
 Assets and the usage rules live in [`public/brand`](public/brand/README.md), and
-`/brand` renders the lockup live with Archivo loaded for clean screenshots. The
+`/brand` renders the lockup live with Bricolage Grotesque loaded for clean screenshots. The
 rasters regenerate from geometry with `python scripts/render-brand.py`, so the
 mark has no font dependency.
 
