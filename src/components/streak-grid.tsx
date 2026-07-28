@@ -7,7 +7,7 @@ import { cx } from './ui'
  * day inside the window that was missed, and it is the only place in the
  * product besides errors where red appears, so a broken run is unmistakable.
  *
- * `onTone` switches the whole scale to ink for the warm category cards. Ember
+ * `onTone` switches the whole scale to ink for the warm category cards. Sage
  * on apricot is invisible and the dark hairline borders vanish entirely, so the
  * grid inverts rather than trying to survive both backgrounds with one palette.
  * The meaning of each state is identical either way.
@@ -43,14 +43,14 @@ export function StreakGrid({
               'h-6 w-6 rounded-[5px] border text-center font-mono text-[9px] leading-[22px]',
               onTone
                 ? cx(
-                    checked && 'border-ink bg-ink text-ember',
+                    checked && 'border-ink bg-ink text-bone',
                     !checked && isToday && 'border-ink text-ink',
                     !checked && missed && 'border-danger bg-danger text-ink',
                     !checked && !isToday && !missed && 'border-ink/30 text-ink/50',
                   )
                 : cx(
-                    checked && 'border-ember bg-ember text-ink',
-                    !checked && isToday && 'border-ember text-ember',
+                    checked && 'border-sage bg-sage text-ink',
+                    !checked && isToday && 'border-sage text-sage',
                     !checked && missed && 'border-danger/40 bg-danger/10 text-danger/70',
                     !checked && !isToday && !missed && 'border-line text-faint',
                   ),

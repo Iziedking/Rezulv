@@ -1,19 +1,20 @@
 import { cx } from './ui'
 
 /**
- * Ember is tuned for ink. On a light surface it loses most of its contrast, so
- * light artwork uses the deeper mix. Both live here rather than in each caller,
- * so nobody has to remember the rule.
+ * Sage is mixed for paper, which is where the app now lives. On a dark surface
+ * it goes muddy and needs lifting, so the app icon and any inverted artwork use
+ * the brighter mix. Both live here rather than in each caller, so nobody has to
+ * remember the rule.
  */
-export const EMBER = '#ff7f32'
-export const EMBER_ON_LIGHT = '#e2600f'
+export const SAGE = 'var(--color-sage)'
+export const SKY_ON_DARK = '#b9d89b'
 
 /**
  * The Rezulv mark: an R whose leg does not stop.
  *
  * The stem and bowl are drawn as one closed path with the counter punched out,
  * so the letter reads as a single cut shape rather than parts assembled. The
- * leg is separate and in ember, and instead of planting on the baseline the way
+ * leg is separate and in sage, and instead of planting on the baseline the way
  * an R's leg normally does, it kicks back up past the bowl.
  *
  * That upstroke is the whole product in one gesture. Everything else in Rezulv
@@ -27,7 +28,7 @@ export const EMBER_ON_LIGHT = '#e2600f'
 export function Mark({
   className,
   title,
-  accent = EMBER,
+  accent = SAGE,
 }: {
   className?: string
   title?: string
@@ -80,7 +81,7 @@ export function Logo({
   className,
   size = 'md',
   markOnly,
-  accent = EMBER,
+  accent = SAGE,
 }: {
   className?: string
   size?: 'sm' | 'md' | 'lg'

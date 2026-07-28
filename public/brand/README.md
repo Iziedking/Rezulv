@@ -8,7 +8,7 @@ product in one gesture: everything in Rezulv is about the difference between
 stopping and carrying on.
 
 The letter is complete in a single colour before the accent does anything, so
-the mark stays readable as an R at sixteen pixels and the ember upstroke reads
+the mark stays readable as an R at sixteen pixels and the sky upstroke reads
 as a continuation rather than as a second mark laid on top.
 
 | File | Use |
@@ -21,30 +21,30 @@ as a continuation rather than as a second mark laid on top.
 | `rezulv-icon-512.png` | app icon, ink squircle, for store and launcher listings |
 | `rezulv-icon-1024.png` | same at 1024, for anywhere that wants the larger source |
 
-The live lockup also renders at `/brand` with Bricolage Grotesque loaded, which is the
+The live lockup also renders at `/brand` with Schibsted Grotesk loaded, which is the
 easiest way to take a clean screenshot at any size.
 
 ## Colours
 
-- Ink `#0B0C0A` · Text `#F3F4EF` · Ember `#FF7F32`
+- Page `#F7F9FC` · Surface `#FFFFFF` · Ink `#0E1B2A` · Sky `#2E9BE6`
 - Surfaces: `#131512`, `#1C1F1A` · Lines: `#2A2E26`, `#3B4034`
 - Danger `#FF3B5C`, used only on broken streaks and failures
 - Warn `#E0B341`, for advisory states such as the testnet badge
 
-Ember at `#FF7F32` is tuned for ink and loses most of its contrast on white, so
-light-surface artwork uses `#E2600F` instead.
+Sky at `#2E9BE6` is mixed for paper. On a dark surface it goes muddy, so the app
+icon and any inverted artwork use `#4FB4F5` instead.
 
 Danger sits on the rose side of red on purpose. A warmer red next to an orange
 accent reads as a louder version of the brand rather than as a failure, and warn
 is a desaturated gold for the same reason: it has to advise without competing
-with ember.
+with sky.
 
-Ember fills always carry ink text, never white. White on ember is about 2.3:1
-and fails at any size.
+Sky fills always carry ink text, never white. Navy on sky is 5.7:1 and white on
+sky is 3.0:1, which is the opposite of the intuition.
 
 ## Type
 
-- Display: **Bricolage Grotesque** 700, tracked in at `-0.03em` for the wordmark
+- Display: **Schibsted Grotesk** 800, tracked in at `-0.035em`
 - Body: Geist Sans · Mono: Geist Mono
 
 Mono is not decorative. Every on-chain identifier renders in it, which is how a
@@ -56,7 +56,7 @@ they can go and check.
 - The wordmark is lowercase. `rezulv`, never `Rezulv` or `REZULV`, in the logo.
 - The final `v` is always the accent colour, so the wordmark ends on the same
   upstroke the mark ends on. Nothing else in the wordmark is accented.
-- The letter body and the leg are one colour. Only the rise is ember.
+- The letter body and the leg are one colour. Only the rise is sky.
 - Keep clear space of one stem width on all sides of the lockup.
 - Do not add a frame, a container or a background shape to the mark. The app
   icon is the only place the squircle appears.
