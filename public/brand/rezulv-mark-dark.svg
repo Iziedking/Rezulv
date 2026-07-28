@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <title>Rezulv mark, for dark surfaces</title>
+  <g transform="translate(-4.5 3.5)">
+    <path d="M14 10 H46 A21 21 0 0 1 46 52 H28 V76 H14 Z M28 24 H46 A7 7 0 0 1 46 38 H28 Z" fill="#f3f4ef" fill-rule="evenodd"/>
+    <path d="M40 50 L60 76" fill="none" stroke="#f3f4ef" stroke-width="14" stroke-linecap="round"/>
+    <path d="M60 76 L88 34" fill="none" stroke="#ff7f32" stroke-width="14" stroke-linecap="round"/>
+  </g>
+</svg>

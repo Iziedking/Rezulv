@@ -1,0 +1,236 @@
+@import 'tailwindcss';
+
+/*
+  Rezulv design tokens.
+
+  Dark first, because this lives inside Nimiq Pay on a phone. One accent, ember,
+  and it is spent on exactly one idea: you showed up. Signal red is reserved
+  for broken streaks and failures and appears nowhere else, so when it does
+  appear it means something.
+
+  Monospace is used for every on-chain identifier: addresses, hashes, memos,
+  amounts. That is a signal to the user, not a style choice. Mono means this is
+  a real thing you can go and check.
+*/
+
+@theme {
+  --color-ink: #0b0c0a;
+  --color-surface: #131512;
+  --color-surface-2: #1c1f1a;
+  --color-line: #2a2e26;
+  --color-line-bright: #3b4034;
+
+  --color-text: #f3f4ef;
+  --color-muted: #8f958a;
+  --color-faint: #61665c;
+
+  --color-ember: #ff7f32;
+  --color-ember-dim: #d9631f;
+  --color-ember-ink: #0b0c0a;
+
+  /*
+    Both of these moved when the accent went orange. #ff4d3d sat a few degrees
+    off ember and read as a slightly angrier version of the brand rather than
+    as a failure, and the old #ffb020 amber was orange with the life drained
+    out of it. Danger is now clearly rose-red, and warn is a desaturated gold
+    that advises without competing.
+  */
+  --color-danger: #ff3b5c;
+  --color-warn: #e0b341;
+
+  --font-display: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --radius-card: 14px;
+}
+
+html {
+  background: #0b0c0a;
+  color-scheme: dark;
+  /* Nimiq Pay's WebView lets a rubber-band scroll drag the whole page. */
+  overscroll-behavior-y: none;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: #0b0c0a;
+  color: #f3f4ef;
+  font-family: var(--font-sans);
+}
+
+/* Identifiers: addresses, hashes, memos. Always mono, always tracked out. */
+.identifier {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  word-break: break-all;
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/*
+  Motion in the product is tied to what the product does: a check-in lands. It
+  fires once, on the tick, and nowhere else.
+*/
+@keyframes land {
+  0% {
+    transform: scale(0.82);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-land {
+  animation: land 260ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.animate-pending {
+  animation: pulse-soft 1.4s ease-in-out infinite;
+}
+
+/*
+  The loading state, and the second place motion is allowed.
+
+  The mark falls, lands, and goes back up, which is the same thing the letter
+  itself does. Waiting is the moment the brand argument is least visible, so the
+  loader repeats it rather than spinning something generic. Timing functions are
+  set per half so the fall accelerates and the lift decelerates: a spinner eased
+  evenly reads as a mechanism, this reads as weight.
+*/
+@keyframes mark-bounce {
+  0% {
+    transform: translateY(-26%);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.9, 0.55);
+  }
+  50% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.1, 0.45, 0.55, 1);
+  }
+  100% {
+    transform: translateY(-26%);
+  }
+}
+
+/* The floor takes the impact, so the landing has something to land on. */
+@keyframes mark-floor {
+  0% {
+    transform: scaleX(0.5);
+    opacity: 0.3;
+  }
+  50% {
+    transform: scaleX(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scaleX(0.5);
+    opacity: 0.3;
+  }
+}
+
+.animate-mark-bounce {
+  animation: mark-bounce 640ms infinite;
+}
+
+.animate-mark-floor {
+  animation: mark-floor 640ms infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-land,
+  .animate-pending,
+  .animate-mark-bounce,
+  .animate-mark-floor {
+    animation: none;
+  }
+  /* Without the bounce the floor would sit at half width for no reason. */
+  .animate-mark-floor {
+    transform: scaleX(1);
+    opacity: 0.9;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Focus that is visible against ink without a browser-default blue ring. */
+:focus-visible {
+  outline: 2px solid #ff7f32;
+  outline-offset: 2px;
+}
+
+::selection {
+  background: #ff7f32;
+  color: #0b0c0a;
+}
+
+/*
+  Clearance for the fixed bottom tab bar plus the home indicator. A class rather
+  than an inline style, because the lg breakpoint swaps the tab bar for the top
+  nav and an inline style could not be overridden by a utility.
+*/
+.app-shell {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 72px);
+}
+
+@media (min-width: 1024px) {
+  .app-shell {
+    padding-bottom: 0;
+  }
+}
+
+/*
+  The wide-screen content measure. Pages set their own grids inside it; this
+  only decides how far the content is allowed to spread and how far it sits
+  from the edge of the window.
+*/
+.wrap {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: 20px;
+}
+
+@media (min-width: 1024px) {
+  .wrap {
+    max-width: 1240px;
+    padding-inline: 32px;
+  }
+}
+
+/* Horizontal category rail: scrollable, but without a visible scrollbar. */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 120" width="430" height="120">
+  <title>Rezulv lockup, for light surfaces</title>
+  <g transform="translate(14 12) scale(0.96) translate(-4.5 3.5)">
+    <path d="M14 10 H46 A21 21 0 0 1 46 52 H28 V76 H14 Z M28 24 H46 A7 7 0 0 1 46 38 H28 Z" fill="#0b0c0a" fill-rule="evenodd"/>
+    <path d="M40 50 L60 76" fill="none" stroke="#0b0c0a" stroke-width="14" stroke-linecap="round"/>
+    <path d="M60 76 L88 34" fill="none" stroke="#e2600f" stroke-width="14" stroke-linecap="round"/>
+  </g>
+  <text x="130" y="60" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="66" letter-spacing="-2" dominant-baseline="central" fill="#0b0c0a">rezul<tspan fill="#e2600f">v</tspan></text>
+</svg>
