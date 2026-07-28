@@ -24,6 +24,18 @@ const csv = (fallback: string) =>
     )
     .pipe(z.array(z.string().url()).min(1))
 
+/**
+ * Treat a blank value as absent.
+ *
+ * A `.env` file has no way to say "unset". Commenting a line out works, but the
+ * natural thing to do with a placeholder is leave it as `KEY=""`, and an empty
+ * string is still a string, so a plain `.optional()` would reject it as too
+ * short rather than reading it as unconfigured. Anything optional goes through
+ * here so that setting it blank and not setting it at all mean the same thing.
+ */
+const blankIsUnset = <T extends z.ZodTypeAny>(inner: T) =>
+  z.preprocess((v) => (typeof v === 'string' && v.trim() === '' ? undefined : v), inner.optional())
+
 const schema = z.object({
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
   SESSION_SECRET: z
@@ -33,6 +45,17 @@ const schema = z.object({
   NIMIQ_RPC_URLS_TEST: csv('https://rpc.testnet.nimiqwatch.com'),
   NIMIQ_RPC_URLS_MAIN: csv('https://rpc.nimiqwatch.com'),
   NIMIQ_MIN_CONFIRMATIONS: z.coerce.number().int().min(0).max(100).default(2),
+
+  /*
+    X sign-in. All three are optional together: with any of them missing the
+    feature turns itself off and the rest of the app is unaffected, which is the
+    rule this file follows for anything that is not rail-critical. Nothing about
+    challenges, check-ins or money depends on X being configured.
+  */
+  X_CLIENT_ID: blankIsUnset(z.string().min(1)),
+  X_CLIENT_SECRET: blankIsUnset(z.string().min(1)),
+  /** Must match a callback URL registered on the X app, exactly. */
+  X_REDIRECT_URI: blankIsUnset(z.string().url()),
 })
 
 const parsed = schema.safeParse({
@@ -42,6 +65,9 @@ const parsed = schema.safeParse({
   NIMIQ_RPC_URLS_TEST: process.env.NIMIQ_RPC_URLS_TEST,
   NIMIQ_RPC_URLS_MAIN: process.env.NIMIQ_RPC_URLS_MAIN,
   NIMIQ_MIN_CONFIRMATIONS: process.env.NIMIQ_MIN_CONFIRMATIONS,
+  X_CLIENT_ID: process.env.X_CLIENT_ID,
+  X_CLIENT_SECRET: process.env.X_CLIENT_SECRET,
+  X_REDIRECT_URI: process.env.X_REDIRECT_URI,
 })
 
 if (!parsed.success) {
@@ -50,6 +76,27 @@ if (!parsed.success) {
 }
 
 const env = parsed.data
+
+/**
+ * X is on only when all three pieces are present. Half a configuration is worse
+ * than none: a client id with no redirect gets the user to X and then strands
+ * them on a callback that cannot complete.
+ */
+const x =
+  env.X_CLIENT_ID && env.X_CLIENT_SECRET && env.X_REDIRECT_URI
+    ? {
+        enabled: true as const,
+        clientId: env.X_CLIENT_ID,
+        clientSecret: env.X_CLIENT_SECRET,
+        redirectUri: env.X_REDIRECT_URI,
+      }
+    : { enabled: false as const }
+
+if (!x.enabled && process.env.NODE_ENV === 'production') {
+  console.error(
+    '[rezulv] X sign-in is off: set X_CLIENT_ID, X_CLIENT_SECRET and X_REDIRECT_URI to enable it',
+  )
+}
 
 /** networkId returned by the Nimiq RPC, checked on every transaction we trust. */
 const NETWORK_ID = { test: 5, main: 24 } as const
@@ -64,6 +111,7 @@ export const config = {
       env.NEXT_PUBLIC_NIMIQ_NETWORK === 'main' ? env.NIMIQ_RPC_URLS_MAIN : env.NIMIQ_RPC_URLS_TEST,
     minConfirmations: env.NIMIQ_MIN_CONFIRMATIONS,
   },
+  x,
 } as const
 
 export type Config = typeof config
