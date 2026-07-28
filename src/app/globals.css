@@ -82,8 +82,8 @@ body {
 }
 
 /*
-  The one piece of motion in the product, and it is tied to what the product
-  does: a check-in lands. It fires once, on the tick, and nowhere else.
+  Motion in the product is tied to what the product does: a check-in lands. It
+  fires once, on the tick, and nowhere else.
 */
 @keyframes land {
   0% {
@@ -118,10 +118,64 @@ body {
   animation: pulse-soft 1.4s ease-in-out infinite;
 }
 
+/*
+  The loading state, and the second place motion is allowed.
+
+  The mark falls, lands, and goes back up, which is the same thing the letter
+  itself does. Waiting is the moment the brand argument is least visible, so the
+  loader repeats it rather than spinning something generic. Timing functions are
+  set per half so the fall accelerates and the lift decelerates: a spinner eased
+  evenly reads as a mechanism, this reads as weight.
+*/
+@keyframes mark-bounce {
+  0% {
+    transform: translateY(-26%);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.9, 0.55);
+  }
+  50% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.1, 0.45, 0.55, 1);
+  }
+  100% {
+    transform: translateY(-26%);
+  }
+}
+
+/* The floor takes the impact, so the landing has something to land on. */
+@keyframes mark-floor {
+  0% {
+    transform: scaleX(0.5);
+    opacity: 0.3;
+  }
+  50% {
+    transform: scaleX(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scaleX(0.5);
+    opacity: 0.3;
+  }
+}
+
+.animate-mark-bounce {
+  animation: mark-bounce 640ms infinite;
+}
+
+.animate-mark-floor {
+  animation: mark-floor 640ms infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-land,
-  .animate-pending {
+  .animate-pending,
+  .animate-mark-bounce,
+  .animate-mark-floor {
     animation: none;
+  }
+  /* Without the bounce the floor would sit at half width for no reason. */
+  .animate-mark-floor {
+    transform: scaleX(1);
+    opacity: 0.9;
   }
   * {
     transition-duration: 0.01ms !important;

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { Archivo, Geist, Geist_Mono } from 'next/font/google'
+import { AppLaunch } from '@/components/app-launch'
 import { NimiqProvider } from '@/components/nimiq-provider'
 import { SiteFooter } from '@/components/site-footer'
 import { TabBar } from '@/components/tab-bar'
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       className={`${geistSans.variable} ${geistMono.variable} ${archivo.variable} h-full antialiased`}
     >
       <body className="min-h-full">
+        <AppLaunch />
         <NimiqProvider>
           <div
             className="flex min-h-dvh flex-col"

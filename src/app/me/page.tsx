@@ -2,19 +2,10 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import { LogoLoader } from '@/components/logo-loader'
 import { useNimiq } from '@/components/nimiq-provider'
 import { StreakGrid } from '@/components/streak-grid'
-import {
-  Button,
-  Card,
-  Empty,
-  ErrorNote,
-  Identifier,
-  Label,
-  PageHeader,
-  Pill,
-  Skeleton,
-} from '@/components/ui'
+import { Button, Card, Empty, ErrorNote, Identifier, Label, PageHeader, Pill } from '@/components/ui'
 import { api } from '@/lib/client/api-client'
 import { lunaToNim } from '@/lib/scoring'
 
@@ -170,10 +161,9 @@ export default function ProfilePage() {
         ) : null}
 
         {!me ? (
-          <div className="flex flex-col gap-3">
-            <Skeleton className="h-24" />
-            <Skeleton className="h-24" />
-          </div>
+          // This page is a client component, so its own fetch is the wait the
+          // route-level loading file never sees.
+          <LogoLoader size="sm" />
         ) : (
           <>
             {me.totals ? (

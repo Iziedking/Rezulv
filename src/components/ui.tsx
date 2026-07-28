@@ -146,10 +146,6 @@ export function ErrorNote({ children }: { children: ReactNode }) {
   )
 }
 
-export function Skeleton({ className }: { className?: string }) {
-  return <div className={cx('animate-pending rounded-[10px] bg-surface-2', className)} />
-}
-
 export function PageHeader({
   title,
   subtitle,
