@@ -36,9 +36,12 @@ yarn-error.log*
 .env*
 !.env.example
 
-# Planning docs stay out of the public repo. The README, setup docs and
-# drizzle/ migrations are the public record; PLAN.md is working material.
+# Planning and internal runbooks stay out of the public repo. The README and
+# the checked-in drizzle/ migrations are the public record. PLAN.md is working
+# material and DEPLOY.md is the internal runbook, shared directly rather than
+# published, because it names infrastructure choices and operational steps.
 /PLAN.md
+/DEPLOY.md
 /docs/
 
 # vercel
