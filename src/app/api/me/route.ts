@@ -18,7 +18,16 @@ export const dynamic = 'force-dynamic'
 export const GET = handler(async () => {
   const user = await currentUser()
   if (!user) {
-    return ok({ signedIn: false, displayName: null, wallet: null, runs: [], totals: null, badges: [], owed: [] })
+    return ok({
+      signedIn: false,
+      displayName: null,
+      x: null,
+      wallet: null,
+      runs: [],
+      totals: null,
+      badges: [],
+      owed: [],
+    })
   }
 
   // Every query below is keyed on the user id, so they all go out together
@@ -90,6 +99,11 @@ export const GET = handler(async () => {
   return ok({
     signedIn: true,
     displayName: user.displayName,
+    // Present only after a completed OAuth round trip, so the client can treat
+    // it as proven rather than claimed.
+    x: user.xHandle
+      ? { handle: user.xHandle, name: user.xName, avatarUrl: user.xAvatarUrl }
+      : null,
     wallet: wallet
       ? { address: formatAddress(wallet.address), verified: wallet.verified, verifiedVia: wallet.verifiedVia }
       : null,
