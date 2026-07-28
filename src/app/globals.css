@@ -1,0 +1,142 @@
+@import 'tailwindcss';
+
+/*
+  Rezulv design tokens.
+
+  Dark first, because this lives inside Nimiq Pay on a phone. One accent, acid,
+  and it is spent on exactly one idea: you showed up. Signal red is reserved
+  for broken streaks and failures and appears nowhere else, so when it does
+  appear it means something.
+
+  Monospace is used for every on-chain identifier: addresses, hashes, memos,
+  amounts. That is a signal to the user, not a style choice. Mono means this is
+  a real thing you can go and check.
+*/
+
+@theme {
+  --color-ink: #0b0c0a;
+  --color-surface: #131512;
+  --color-surface-2: #1c1f1a;
+  --color-line: #2a2e26;
+  --color-line-bright: #3b4034;
+
+  --color-text: #f3f4ef;
+  --color-muted: #8f958a;
+  --color-faint: #61665c;
+
+  --color-acid: #c8ff00;
+  --color-acid-dim: #93bd00;
+  --color-acid-ink: #0b0c0a;
+
+  --color-danger: #ff4d3d;
+  --color-warn: #ffb020;
+
+  --font-display: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --radius-card: 14px;
+}
+
+html {
+  background: #0b0c0a;
+  color-scheme: dark;
+  /* Nimiq Pay's WebView lets a rubber-band scroll drag the whole page. */
+  overscroll-behavior-y: none;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: #0b0c0a;
+  color: #f3f4ef;
+  font-family: var(--font-sans);
+}
+
+/* Identifiers: addresses, hashes, memos. Always mono, always tracked out. */
+.identifier {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  word-break: break-all;
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/*
+  The one piece of motion in the product, and it is tied to what the product
+  does: a check-in lands. It fires once, on the tick, and nowhere else.
+*/
+@keyframes land {
+  0% {
+    transform: scale(0.82);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-land {
+  animation: land 260ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.animate-pending {
+  animation: pulse-soft 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-land,
+  .animate-pending {
+    animation: none;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Focus that is visible against ink without a browser-default blue ring. */
+:focus-visible {
+  outline: 2px solid #c8ff00;
+  outline-offset: 2px;
+}
+
+::selection {
+  background: #c8ff00;
+  color: #0b0c0a;
+}
+
+/* Horizontal category rail: scrollable, but without a visible scrollbar. */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
