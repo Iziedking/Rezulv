@@ -35,9 +35,27 @@ export const users = pgTable(
      */
     deviceHash: text('device_hash').notNull(),
     displayName: text('display_name'),
+    /**
+     * X identity, set only by a completed OAuth round trip. Unlike deviceHash
+     * this IS an authenticated identity: the handle and picture came back from
+     * X's own API against a token we exchanged ourselves, so a person cannot
+     * claim someone else's handle.
+     *
+     * xUserId is the stable one. Handles are renameable, so the numeric id is
+     * what identifies an account and the handle is only what we show.
+     */
+    xUserId: text('x_user_id'),
+    xHandle: text('x_handle'),
+    xName: text('x_name'),
+    xAvatarUrl: text('x_avatar_url'),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   },
-  (t) => [uniqueIndex('users_device_hash_idx').on(t.deviceHash)],
+  (t) => [
+    uniqueIndex('users_device_hash_idx').on(t.deviceHash),
+    // One X account cannot back two devices. Without this, someone could
+    // connect the same handle on two phones and appear twice on a leaderboard.
+    uniqueIndex('users_x_user_id_idx').on(t.xUserId),
+  ],
 )
 
 export const wallets = pgTable(

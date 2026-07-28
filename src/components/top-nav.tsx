@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { Logo } from './logo'
 import { NavLinks } from './nav-links'
 import { NetworkBadge } from './network-badge'
+import { ThemeToggle } from './theme-toggle'
 
 /**
  * The wide-screen navigation.
@@ -16,7 +17,7 @@ import { NetworkBadge } from './network-badge'
  */
 export function TopNav() {
   return (
-    <header className="border-line bg-ink/95 sticky top-0 z-30 hidden border-b backdrop-blur-sm lg:block">
+    <header className="border-line bg-page/95 sticky top-0 z-30 hidden border-b backdrop-blur-sm lg:block">
       <div className="mx-auto flex w-full max-w-[1240px] items-center gap-10 px-8 py-4">
         <Link href="/" className="text-text shrink-0" aria-label="Rezulv, home">
           <Logo size="sm" />
@@ -28,9 +29,10 @@ export function TopNav() {
 
         <div className="flex shrink-0 items-center gap-3">
           <NetworkBadge />
+          <ThemeToggle />
           <Link
             href="/new"
-            className="label bg-ember text-ink rounded-full px-4 py-2.5 transition-opacity hover:opacity-90"
+            className="label lift bg-sage text-ink rounded-full px-4 py-2.5"
           >
             Host a challenge
           </Link>

@@ -6,7 +6,7 @@ A Nimiq Pay Mini App for challenge communities. Put money behind a goal, check i
 daily, get paid when you finish. Every stake and every payout is read back off
 the Nimiq chain, so the numbers on screen are things you can go and verify.
 
-Built for the Nimiq Mini Apps Competition, Cycle III.
+Built for the Nimiq Mini Apps Competition, Cycle I.
 
 ## The idea
 
@@ -18,6 +18,33 @@ element of chance anywhere in the payout logic.
 You can browse the whole app, join free challenges and keep a streak without ever
 connecting a wallet. The wallet shows up at exactly one moment: when there is
 money on the line.
+
+### Zero to using it
+
+The competition scores "can someone go from zero to using the Mini App in under
+60 seconds". The path is four taps and no typing:
+
+1. **Open**: the app lands on the feed. There is no landing page and no sign-up.
+   A session bootstraps from a device identifier on mount, so you are a user the
+   moment the page paints.
+2. **Tap a challenge**: full detail, leaderboard and rules, readable signed out.
+3. **Join**: one tap. Free challenges mint no payment memo and need no wallet.
+4. **Check in**: one tap. The streak grid fills.
+
+Nothing is deferred behind an account, an email or a wallet.
+
+Onboarding is a **welcome shown once**, on the first open, as an overlay rather
+than a route. Three steps, readable in one breath, then it never appears again.
+Sending a first-time visitor to a separate page and back would cost two page
+loads and a redirect, and every one of those seconds comes out of the sixty.
+
+The same content lives permanently at **`/welcome`**, which is what marketing
+links and the submission point at. Written once and rendered in both places,
+because two versions of the pitch drift apart within a week.
+
+The launch screen shows **once per device** and runs 1.5 seconds. Brand on a
+first run is a moment; the same thing on every open is a toll charged against
+the same budget.
 
 ## How the money works, honestly
 
@@ -156,6 +183,21 @@ rather than on the first request.
 `degraded` rather than `down` when only the chain is unreachable, because
 browsing and check-ins keep working without it.
 
+### A note on speed
+
+Every page reads from Postgres, so **the Neon region and the Vercel function
+region need to match**. Vercel defaults to `iad1`. Mismatched, each query pays a
+cross-region round trip and each page makes several.
+
+Neon's free tier also autosuspends after a few minutes idle, and the next query
+wakes it at a cost of seconds. The tell for both is a page that takes 300ms one
+minute and five seconds the next with nothing having changed.
+
+The render itself is not the bottleneck. Measured locally, `/brand`, which
+touches no database, held at 0.35 to 0.68s while `/api/challenges` swung between
+0.71 and 5.58s. Queries are already batched with `Promise.all`; the remaining
+cost is distance and wake-up.
+
 ## Layout
 
 ```
@@ -167,9 +209,10 @@ src/
     me/page.tsx           runs, streaks, badges, what you are owed
     api/                  session, wallet, challenges, join, stake,
                           checkin, settle, payouts, me, health
+    welcome/page.tsx      the shareable welcome, same content as the overlay
     brand/page.tsx        live lockup, for brand-kit screenshots
     icon.svg              favicon
-  components/             UI, dark-first and mobile-first
+  components/             UI, light-first and mobile-first
     logo.tsx              the mark and the lockup
   lib/
     config.ts             zod-validated env, single source
@@ -192,55 +235,75 @@ drizzle/                  migration SQL, checked in
 
 ## Design
 
-Dark first, because it lives inside a WebView on a phone. One accent, ember
-`#FF7F32`, spent on a single idea: you showed up. Danger red appears only on
-broken streaks and failures, so when it appears it means something. Every
-on-chain identifier renders in monospace, which tells the user they are looking at
-something real they can check. Motion is one animation, tied to a check-in
-landing, and it honours `prefers-reduced-motion`.
+Light first: white paper, deep navy ink `#0E1B2A`, one accent in sky blue
+`#2E9BE6`, and that accent is spent on a single idea: you showed up. Red appears
+only on broken streaks and failures, so when it appears it means something.
+Every on-chain identifier renders in monospace, which tells the user they are
+looking at something real they can check.
 
-Danger sits on the rose side of red at `#FF3B5C`. A warmer red next to an orange
-accent reads as a louder version of the brand rather than as a failure.
+Two token names do the heavy lifting and are not interchangeable. `page` and
+`surface` are backgrounds. `ink` is the navy the text is set in, and it stays
+dark on a light theme because it is also the text colour on the category cards
+and the fill of the chips that carry money.
+
+Danger `#D3283C` and warn `#A9700B` are both darker and less saturated than the
+versions the dark build used. Colours mixed to survive a near-black page go
+washed out and candyish on white, where a warning has to hold its own against
+far more light.
 
 ### Category colours
 
 Feed cards carry a solid colour per category with ink text, so the browse page
-reads as a deck rather than as six grey slabs.
+reads as a deck rather than as six white slabs.
 
-These are not five unrelated hues. They are one ramp through ember's own family,
-from palest to most grounded:
+One cool family, spread by hue rather than by lightness. On a white page a ramp
+that varies only in lightness collapses into a single washed-out blue:
 
 | Category | Colour | |
 |---|---|---|
-| Wellness | `#EFDCB0` | sand, the calmest |
-| Learning | `#FFCAA8` | peach |
-| Productivity | `#F8BE4C` | amber |
-| Fitness | `#FF9D63` | apricot, the most energetic |
-| Finance | `#E08A5E` | clay, the most grounded |
+| Wellness | `#CDEAE0` | mint |
+| Learning | `#DDDDF7` | lavender |
+| Productivity | `#BFE0F7` | sky |
+| Fitness | `#A9DCE8` | aqua |
+| Finance | `#D5DFEC` | slate |
 
-Together the feed reads as one brand rather than as a paint chart, which a
-rainbow of greens and blues never could however well each colour behaved alone.
-Every one is kept lighter or earthier than ember itself, so the accent stays the
-most electric orange in the product and never competes with a card.
+Different enough to tell apart at a glance, close enough that six cards still
+read as one brand. Every one is far less saturated than the sky accent, which is
+the point: the accent has to stay the most vivid thing on any screen it appears
+on or it stops meaning anything.
 
-All five clear 7:1 against ink, which is why the text on them is ink rather than
-a compromise.
+All five clear 10:1 against ink, which is why the text on them is ink rather
+than a compromise.
 
-The entry-fee chip is an ink pill with ember text rather than an ember pill.
-With the whole deck warm, hue alone can no longer carry the money signal, so it
-is carried by contrast instead: ink reads as "this one costs something" on every
-card colour without needing five variants of the chip.
+The entry-fee chip is a navy pill rather than a sky pill. With the page white
+and the cards pale, contrast carries the money signal rather than hue, and navy
+reads as "this one costs something" on every card colour without needing five
+variants of the chip.
+
+### Objects
+
+Everything you can act on carries a thick ink outline and a hard offset shadow
+with no blur: cards, buttons, chips, tiles, inputs. A blurred shadow reads as a
+surface floating above a page, a hard one reads as something sitting on it, and
+that is the difference between an interface that feels rendered and one that
+feels solid. Hovering lifts the object and lengthens its shadow; pressing pushes
+it into the page and removes the shadow, so the click has somewhere to go.
+
+Display type is **Outfit** at 800, tracked in to `-0.035em`. Geometric enough
+that at that weight it reads as built rather than written, which is the point:
+the personality comes from the structure around the type rather than from quirks
+inside the letterforms. Body is Geist Sans, mono is Geist Mono.
 
 ### The mark
 
 An **R whose leg does not stop**. It descends the way any R's leg does, reaches
 the floor, and then goes up anyway, changing colour at the turn. The letter is
 complete in one colour before the accent does anything, so it still reads as an
-R at sixteen pixels and the ember upstroke reads as a continuation rather than
+R at sixteen pixels and the sky upstroke reads as a continuation rather than
 as a second mark laid on top.
 
 Assets and the usage rules live in [`public/brand`](public/brand/README.md), and
-`/brand` renders the lockup live with Bricolage Grotesque loaded for clean screenshots. The
+`/brand` renders the lockup live with Schibsted Grotesk loaded for clean screenshots. The
 rasters regenerate from geometry with `python scripts/render-brand.py`, so the
 mark has no font dependency.
 

@@ -2,10 +2,14 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
+import { Avatar } from '@/components/avatar'
+import { BackButton } from '@/components/back-button'
+import { ConnectX, type XIdentity } from '@/components/connect-x'
 import { LogoLoader } from '@/components/logo-loader'
 import { useNimiq } from '@/components/nimiq-provider'
 import { StreakGrid } from '@/components/streak-grid'
-import { AMBER, APRICOT, CATEGORY_LABEL, PEACH, SAND, toneFor } from '@/components/tones'
+import { BONE, CATEGORY_LABEL, MEADOW, MOSS, SAGE_TINT, toneAt } from '@/components/tones'
 import { Button, Card, Empty, ErrorNote, Identifier, Label, PageHeader, Pill } from '@/components/ui'
 import { api } from '@/lib/client/api-client'
 import { lunaToNim } from '@/lib/scoring'
@@ -31,6 +35,7 @@ interface Run {
 interface Me {
   signedIn: boolean
   displayName: string | null
+  x: XIdentity | null
   wallet: { address: string; verified: boolean; verifiedVia: string | null } | null
   runs: Run[]
   totals: { xp: number; challenges: number; finished: number; checkins: number; bestStreak: number } | null
@@ -41,6 +46,7 @@ interface Me {
 export default function ProfilePage() {
   const { wallet, connectWallet, connecting, insideNimiqPay, walletError, setDisplayName } =
     useNimiq()
+  const searchParams = useSearchParams()
   const [me, setMe] = useState<Me | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [name, setName] = useState('')
@@ -81,7 +87,14 @@ export default function ProfilePage() {
 
   return (
     <main className="mx-auto w-full flex-1 lg:max-w-[760px] lg:pt-8">
-      <PageHeader title="You" subtitle="Your runs, your streaks, and what you are owed." />
+      <PageHeader
+        back={<BackButton />}
+        title="You"
+        subtitle="Your runs, your streaks, and what you are owed."
+        right={
+          me?.x ? <Avatar src={me.x.avatarUrl} name={me.x.name ?? me.x.handle} size={44} /> : null
+        }
+      />
 
       <div className="flex flex-col gap-5 px-5 pb-10">
         {error ? <ErrorNote>{error}</ErrorNote> : null}
@@ -95,7 +108,7 @@ export default function ProfilePage() {
               onChange={(e) => setName(e.target.value)}
               maxLength={32}
               placeholder="Shown on leaderboards"
-              className="border-line bg-surface-2 text-text placeholder:text-faint min-h-[46px] flex-1 rounded-[12px] border px-4 text-[15px]"
+              className="block-outlined bg-surface text-text placeholder:text-faint min-h-[48px] flex-1 rounded-full px-4 text-[15px]"
             />
             <Button
               className="w-auto px-5"
@@ -108,11 +121,13 @@ export default function ProfilePage() {
           </div>
         </Card>
 
+        <ConnectX x={me?.x ?? null} status={searchParams.get('x') ?? undefined} />
+
         <Card>
           <div className="flex items-center justify-between gap-3">
             <Label>Nimiq wallet</Label>
             {wallet ? (
-              <Pill tone={wallet.verified ? 'ember' : 'warn'}>
+              <Pill tone={wallet.verified ? 'sage' : 'warn'}>
                 {wallet.verified
                   ? wallet.verifiedVia === 'payment'
                     ? 'Verified by payment'
@@ -153,9 +168,9 @@ export default function ProfilePage() {
         </Card>
 
         {owedTotal > 0n ? (
-          <Card className="border-ember/40 bg-ember/5">
+          <Card className="border-sage/40 bg-sage/5">
             <Label>Owed to you</Label>
-            <div className="text-ember mt-1 font-mono text-[22px]">{lunaToNim(owedTotal)} NIM</div>
+            <div className="text-sage mt-1 font-mono text-[22px]">{lunaToNim(owedTotal)} NIM</div>
             <p className="mt-2 text-[13px] leading-relaxed text-muted">
               Waiting on the host to send it. The challenge page shows whether they have.
             </p>
@@ -173,10 +188,10 @@ export default function ProfilePage() {
                 reading as one object. */}
             {me.totals ? (
               <div className="grid grid-cols-4 gap-2">
-                <ToneStat label="XP" value={String(me.totals.xp)} tone={APRICOT} />
-                <ToneStat label="Runs" value={String(me.totals.challenges)} tone={PEACH} />
-                <ToneStat label="Done" value={String(me.totals.finished)} tone={AMBER} />
-                <ToneStat label="Best" value={String(me.totals.bestStreak)} tone={SAND} />
+                <ToneStat label="XP" value={String(me.totals.xp)} tone={MOSS} />
+                <ToneStat label="Runs" value={String(me.totals.challenges)} tone={SAGE_TINT} />
+                <ToneStat label="Done" value={String(me.totals.finished)} tone={MEADOW} />
+                <ToneStat label="Best" value={String(me.totals.bestStreak)} tone={BONE} />
               </div>
             ) : null}
 
@@ -190,7 +205,7 @@ export default function ProfilePage() {
                   b.earned ? (
                     <span
                       key={b.id}
-                      className={`label text-ink rounded-full px-3 py-1.5 ${AMBER}`}
+                      className={`label text-ink rounded-full px-3 py-1.5 ${SAGE_TINT}`}
                     >
                       {b.label}
                     </span>
@@ -217,11 +232,11 @@ export default function ProfilePage() {
                 />
               ) : (
                 <div className="flex flex-col gap-3">
-                  {me.runs.map((run) => (
+                  {me.runs.map((run, i) => (
                     <Link
                       key={run.slug}
                       href={`/c/${run.slug}`}
-                      className={`text-ink block rounded-[14px] p-4 transition-transform duration-100 hover:-translate-y-0.5 ${toneFor(run.category)}`}
+                      className={`block-flat lift text-ink block p-4 ${toneAt(i)}`}
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
@@ -278,21 +293,21 @@ export default function ProfilePage() {
 /**
  * The one status chip on a run card.
  *
- * Ink for anything good, because ember on apricot is unreadable and ink is the
+ * Ink for anything good, because sage on apricot is unreadable and ink is the
  * strongest thing available on every card colour. Missed keeps danger, since it
  * is the one state that has to stop the eye.
  */
 function RunStatus({ run }: { run: Run }) {
   const [text, className] = run.completed
-    ? ['Done', 'bg-ink text-ember']
+    ? ['Done', 'bg-ink text-bone']
     : run.hasEnded
-      ? ['Missed', 'bg-danger text-ink']
+      ? ['Missed', 'bg-danger text-bone']
       : run.checkedInToday
-        ? ['Today done', 'bg-ink text-ember']
-        : ['Today open', 'border border-ink/30 text-ink/75']
+        ? ['Today done', 'bg-ink text-bone']
+        : ['Today open', 'bg-bone text-ink']
 
   return (
-    <span className={`label shrink-0 rounded-full px-2 py-1 ${className}`}>{text}</span>
+    <span className={`label shrink-0 rounded-full px-2.5 py-1 ${className}`}>{text}</span>
   )
 }
 
@@ -315,5 +330,5 @@ function ToneStat({
     </>
   )
   if (bare) return <div>{content}</div>
-  return <div className={`rounded-[12px] px-3 py-3 ${tone}`}>{content}</div>
+  return <div className={`block-flat px-3 py-3 ${tone}`}>{content}</div>
 }

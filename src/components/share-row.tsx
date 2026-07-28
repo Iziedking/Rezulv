@@ -19,7 +19,7 @@ export function ShareRow({ slug, title }: { slug: string; title: string }) {
     const origin = typeof window !== 'undefined' ? window.location.origin : ''
     const url = `${origin}/c/${slug}`
     const deeplink = `nimiqpay://miniapp?url=${encodeURIComponent(url)}`
-    const text = `${title} on Rezulv — ${deeplink}`
+    const text = `${title} on Rezulv · ${deeplink}`
 
     // navigator.share is unavailable on the plain-http dev URL, and clipboard
     // access can be refused inside a WebView, so there are two fallbacks and

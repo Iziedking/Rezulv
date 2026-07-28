@@ -17,9 +17,12 @@ and public/brand/*.svg. If you move the leg, move it in all four.
 """
 from PIL import Image, ImageDraw
 
-INK = (11, 12, 10, 255)
-CREAM = (243, 244, 239, 255)
-EMBER = (255, 127, 50, 255)
+# The app icon is the one place the brand inverts. On a light theme a bone icon
+# disappears into a pale launcher, so the squircle stays near-black and the
+# upstroke uses the lifted sage that survives a dark ground.
+INK = (10, 10, 10, 255)
+CREAM = (242, 241, 237, 255)
+SAGE = (185, 216, 155, 255)
 
 SS = 4  # supersample factor
 
@@ -31,7 +34,7 @@ STEM_RECT = (14, 52, 28, 76)           # stem below the bowl
 COUNTER_RECT = (28, 24, 46, 38)        # the hole, flat part
 COUNTER_ARC = (39, 24, 53, 38)         # the hole, round part
 LEG = ((40, 50), (60, 76))             # the letter's own leg
-RISE = ((60, 76), (88, 34))            # where the leg carries on, in ember
+RISE = ((60, 76), (88, 34))            # where the leg carries on, in sky
 STROKE_W = 14
 
 
@@ -74,8 +77,8 @@ def render(size: int, background: bool) -> Image.Image:
     stroke(m, LEG, 255)
     img.paste(CREAM, (0, 0), mask)
 
-    # The ember upstroke sits on top, so the join at the foot stays clean.
-    stroke(ImageDraw.Draw(img), RISE, EMBER)
+    # The sage upstroke sits on top, so the join at the foot stays clean.
+    stroke(ImageDraw.Draw(img), RISE, SAGE)
 
     return img.resize((size, size), Image.LANCZOS)
 

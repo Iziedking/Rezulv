@@ -3,60 +3,116 @@
 /*
   Rezulv design tokens.
 
-  Dark first, because this lives inside Nimiq Pay on a phone. One accent, ember,
-  and it is spent on exactly one idea: you showed up. Signal red is reserved
-  for broken streaks and failures and appears nowhere else, so when it does
-  appear it means something.
+  Three colours and almost nothing else: bone paper, near-black ink, and sage
+  for the one thing that matters. A fitness product earns its calm by refusing
+  to add a fourth, so danger and warn are the only exceptions and both are
+  muted enough to sit in the same room.
+
+  Two names do the heavy lifting and they are not interchangeable. `page` and
+  `surface` are backgrounds. `ink` is the near-black the text is set in, and it
+  stays dark in both themes, because it is also the text colour on the sage
+  cards and the fill of the chips that carry money. Those cards do not invert,
+  so their text must not either.
 
   Monospace is used for every on-chain identifier: addresses, hashes, memos,
-  amounts. That is a signal to the user, not a style choice. Mono means this is
-  a real thing you can go and check.
+  amounts. That is a signal to the user, not a style choice.
 */
 
 @theme {
-  --color-ink: #0b0c0a;
-  --color-surface: #131512;
-  --color-surface-2: #1c1f1a;
-  --color-line: #2a2e26;
-  --color-line-bright: #3b4034;
-
-  --color-text: #f3f4ef;
-  --color-muted: #8f958a;
-  --color-faint: #61665c;
-
-  --color-ember: #ff7f32;
-  --color-ember-dim: #d9631f;
-  --color-ember-ink: #0b0c0a;
+  --color-page: #f2f1ed;
+  --color-surface: #ffffff;
+  --color-surface-2: #e9e7e1;
+  --color-line: #dfdcd4;
+  --color-line-bright: #c8c4b8;
 
   /*
-    Both of these moved when the accent went orange. #ff4d3d sat a few degrees
-    off ember and read as a slightly angrier version of the brand rather than
-    as a failure, and the old #ffb020 amber was orange with the life drained
-    out of it. Danger is now clearly rose-red, and warn is a desaturated gold
-    that advises without competing.
+    Two fixed colours that never flip with the theme, and one that does.
+
+    `ink` and `bone` are a pair: they are the colours of things that keep their
+    own appearance in both themes, namely the ink panels and the pale category
+    cards. Text on an ink panel is `bone`, text on a sage card is `ink`, in both
+    themes, always.
+
+    `text` is the themed one, for type sitting on `page` or `surface`. Reaching
+    for `page` as a text colour on an ink panel looks right in light mode and
+    goes invisible in dark, because `page` becomes ink.
   */
-  --color-danger: #ff3b5c;
-  --color-warn: #e0b341;
+  --color-ink: #0a0a0a;
+  --color-bone: #f2f1ed;
+  --color-text: #0a0a0a;
+  --color-muted: #6a6a64;
+  --color-faint: #9a9a93;
+
+  /*
+    Sage carries ink text, never white. Ink on sage is 11:1 and white on sage is
+    1.9:1, so there is no "on-sage" token here to reach for by mistake.
+  */
+  --color-sage: #a8c686;
+  --color-sage-dim: #8cae66;
+
+  /* Muted on purpose. A loud red beside sage would be the only shouting thing
+     on screen and would drag the whole palette down with it. */
+  --color-danger: #c0392f;
+  --color-warn: #c9922b;
 
   --font-display: var(--font-display), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
-  --radius-card: 14px;
+  --radius-card: 20px;
+}
+
+/*
+  Dark mode, following the device unless the toggle overrides it. Only surfaces
+  and text flip; `ink` does not, for the reason above. Sage lifts, because the
+  paper mix goes muddy on a dark ground.
+*/
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --color-page: #0a0a0a;
+    --color-surface: #161614;
+    --color-surface-2: #201f1c;
+    --color-line: #2b2a26;
+    --color-line-bright: #3d3c36;
+
+    --color-text: #f2f1ed;
+    --color-muted: #9a9a93;
+    --color-faint: #6a6a64;
+
+    --color-sage: #b9d89b;
+    --color-sage-dim: #a8c686;
+  }
+}
+
+:root[data-theme='dark'] {
+  --color-page: #0a0a0a;
+  --color-surface: #161614;
+  --color-surface-2: #201f1c;
+  --color-line: #2b2a26;
+  --color-line-bright: #3d3c36;
+
+  --color-text: #f2f1ed;
+  --color-muted: #9a9a93;
+  --color-faint: #6a6a64;
+
+  --color-sage: #b9d89b;
+  --color-sage-dim: #a8c686;
 }
 
 html {
-  background: #0b0c0a;
-  color-scheme: dark;
+  background: var(--color-page);
+  color-scheme: light dark;
   /* Nimiq Pay's WebView lets a rubber-band scroll drag the whole page. */
   overscroll-behavior-y: none;
   -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: #0b0c0a;
-  color: #f3f4ef;
+  background: var(--color-page);
+  color: var(--color-text);
   font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.55;
 }
 
 /* Identifiers: addresses, hashes, memos. Always mono, always tracked out. */
@@ -75,10 +131,105 @@ body {
   text-transform: uppercase;
 }
 
+/*
+  Display type is Archivo run wide: weight 700, width axis pushed to 125. That
+  combination is what reads as engineered rather than merely bold, and it is the
+  single thing carrying the sporting-instrument feel.
+*/
 .display {
   font-family: var(--font-display);
   font-weight: 700;
-  letter-spacing: -0.02em;
+  font-stretch: 125%;
+  letter-spacing: -0.015em;
+}
+
+/* The payoff word in the headline. Colour does the work, not a second face. */
+.display-accent {
+  color: var(--color-sage);
+}
+
+/*
+  Flat blocks. No outline, no drop shadow.
+
+  An earlier pass borrowed the thick-outline-plus-hard-offset-shadow treatment,
+  and that is not a generic "solid app" idiom, it is one specific product's
+  signature. Wearing it made this look like that product. Solidity here comes
+  from flat blocks of colour, a firm type hierarchy and tight spacing instead,
+  which is cheaper to look at and does not belong to anyone.
+
+  A white block needs a hairline to separate it from the page. A coloured one
+  does not, because the colour already does that job.
+*/
+.block-flat {
+  border-radius: 20px;
+}
+
+.block-outlined {
+  border-radius: 20px;
+  border: 1px solid var(--color-line);
+}
+
+/*
+  A returning visitor never sees the splash, and never sees it flash either.
+  The inline script sets this before first paint, so the element is hidden from
+  the very first frame rather than removed a moment later by React.
+*/
+:root[data-launched='1'] .app-launch,
+:root[data-welcomed='1'] .first-run-welcome {
+  display: none;
+}
+
+/*
+  Which theme icon to show, decided from the same attribute the theme itself is
+  decided from. Doing it in CSS rather than in React means the toggle needs no
+  state, no effect and no read of the DOM on mount.
+*/
+.icon-in-dark {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .icon-in-dark {
+    display: block;
+  }
+  :root:not([data-theme='light']) .icon-in-light {
+    display: none;
+  }
+}
+
+:root[data-theme='dark'] .icon-in-dark {
+  display: block;
+}
+:root[data-theme='dark'] .icon-in-light {
+  display: none;
+}
+:root[data-theme='light'] .icon-in-dark {
+  display: none;
+}
+:root[data-theme='light'] .icon-in-light {
+  display: block;
+}
+
+/* Anything clickable rises very slightly. No shadow, so nothing detaches. */
+.lift {
+  transition:
+    transform 0.14s ease,
+    background-color 0.14s ease;
+}
+
+.lift:hover {
+  transform: translateY(-2px);
+}
+
+.lift:active {
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lift:hover,
+  .lift:active {
+    transform: none;
+  }
 }
 
 /*
@@ -184,13 +335,13 @@ body {
 
 /* Focus that is visible against ink without a browser-default blue ring. */
 :focus-visible {
-  outline: 2px solid #ff7f32;
+  outline: 2px solid var(--color-sage);
   outline-offset: 2px;
 }
 
 ::selection {
-  background: #ff7f32;
-  color: #0b0c0a;
+  background: var(--color-sage);
+  color: var(--color-page);
 }
 
 /*
@@ -233,4 +384,71 @@ body {
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/*
+  The landing motion: bricks arriving, then a snake laying itself down.
+
+  Tiles drop in on a stagger rather than all at once, so the board assembles
+  like something being built instead of a page fading up. The delay is set
+  per tile inline, because the order is a design decision and belongs next to
+  the markup rather than buried in a nth-child chain here.
+*/
+@keyframes brick-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.brick {
+  opacity: 0;
+  animation: brick-in 0.5s cubic-bezier(0.2, 0.8, 0.25, 1) forwards;
+}
+
+/*
+  Cells fill one after another and clear together, which reads as a snake
+  growing across the row and starting over. Each cell runs the same animation
+  on the same clock and is offset by its own index, so the sequence is carried
+  entirely by animation-delay.
+*/
+@keyframes snake-fill {
+  0%,
+  4% {
+    background-color: transparent;
+    border-color: var(--color-text);
+    opacity: 0.25;
+  }
+  10%,
+  86% {
+    background-color: var(--color-text);
+    border-color: var(--color-text);
+    opacity: 1;
+  }
+  96%,
+  100% {
+    background-color: transparent;
+    border-color: var(--color-text);
+    opacity: 0.25;
+  }
+}
+
+.snake-cell {
+  animation: snake-fill 3.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brick {
+    opacity: 1;
+    animation: none;
+  }
+  .snake-cell {
+    animation: none;
+    background-color: var(--color-text);
+    opacity: 1;
+  }
 }

@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { BackButton } from '@/components/back-button'
 import { useNimiq } from '@/components/nimiq-provider'
 import { Button, Card, ErrorNote, Identifier, Label, PageHeader, Pill } from '@/components/ui'
 import { api, ApiClientError } from '@/lib/client/api-client'
@@ -73,6 +74,7 @@ export default function NewChallengePage() {
   return (
     <main className="mx-auto w-full flex-1 lg:max-w-[680px] lg:pt-8">
       <PageHeader
+        back={<BackButton />}
         title="Host a challenge"
         subtitle="Set the goal, the length, and whether there is money on it."
       />
@@ -113,7 +115,7 @@ export default function NewChallengePage() {
                 type="button"
                 onClick={() => setCategory(c.id)}
                 className={`shrink-0 rounded-full border px-3 py-2 transition-colors ${
-                  category === c.id ? 'border-ember bg-ember' : 'border-line bg-surface'
+                  category === c.id ? 'border-sage bg-sage' : 'border-line bg-surface'
                 }`}
               >
                 <Label className={category === c.id ? 'text-ink' : 'text-muted'}>{c.label}</Label>
@@ -186,7 +188,7 @@ export default function NewChallengePage() {
               <div className="flex items-center justify-between gap-3">
                 <Label>You are the treasury</Label>
                 {wallet ? (
-                  <Pill tone={wallet.verified ? 'ember' : 'warn'}>
+                  <Pill tone={wallet.verified ? 'sage' : 'warn'}>
                     {wallet.verified ? 'Verified' : 'Unverified'}
                   </Pill>
                 ) : null}
@@ -229,15 +231,17 @@ export default function NewChallengePage() {
       </form>
 
       <style>{`
+        /* A hairline and a fill, nothing more. A field should read as a place
+           to type, not as an object competing with the buttons. */
         .input {
           width: 100%;
-          border-radius: 12px;
+          border-radius: 14px;
           border: 1px solid var(--color-line);
           background: var(--color-surface);
           padding: 12px 14px;
           font-size: 15px;
           color: var(--color-text);
-          min-height: 46px;
+          min-height: 48px;
         }
         .input::placeholder { color: var(--color-faint); }
       `}</style>
@@ -270,10 +274,10 @@ function RuleOption({
       type="button"
       onClick={onClick}
       className={`rounded-[12px] border px-4 py-3 text-left transition-colors ${
-        active ? 'border-ember bg-ember/10' : 'border-line bg-surface'
+        active ? 'border-sage bg-sage/10' : 'border-line bg-surface'
       }`}
     >
-      <div className={`text-[14px] font-semibold ${active ? 'text-ember' : 'text-text'}`}>
+      <div className={`text-[14px] font-semibold ${active ? 'text-sage' : 'text-text'}`}>
         {title}
       </div>
       <div className="mt-1 text-[13px] leading-relaxed text-muted">{body}</div>

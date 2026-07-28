@@ -15,7 +15,7 @@ import { TabLinks } from './nav-links'
 export function TabBar() {
   return (
     <nav
-      className="border-line bg-ink fixed inset-x-0 bottom-0 z-20 border-t lg:hidden"
+      className="border-line bg-page fixed inset-x-0 bottom-0 z-20 border-t lg:hidden"
       style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
     >
       <div className="mx-auto flex w-full max-w-[560px]">

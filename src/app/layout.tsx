@@ -1,26 +1,30 @@
 import type { Metadata, Viewport } from 'next'
-import { Bricolage_Grotesque, Geist, Geist_Mono } from 'next/font/google'
+import { Archivo, Figtree, Geist_Mono } from 'next/font/google'
 import { AppLaunch } from '@/components/app-launch'
+import { FirstRunWelcome } from '@/components/first-run-welcome'
 import { NimiqProvider } from '@/components/nimiq-provider'
-import { SiteFooter } from '@/components/site-footer'
-import { TabBar } from '@/components/tab-bar'
-import { TopNav } from '@/components/top-nav'
 import './globals.css'
 
-const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] })
 const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'] })
-// Bricolage Grotesque, not Inter and not another anonymous grotesque. It has
-// actual drawing in it: flat-cut terminals, a tight bowl on the R, and an
-// optical-size axis that keeps the big hero from going limp. The display face
-// is the only place this product gets to have a voice, so it uses one.
-const bricolage = Bricolage_Grotesque({
+
+// Archivo, run wide. The wdth axis goes to 125, which is what gives the
+// display face the extended, engineered look a wearable brand wants; a heavy
+// grotesk at default width reads as generic bold instead.
+const display = Archivo({
   variable: '--font-display',
   subsets: ['latin'],
-  weight: ['600', '700', '800'],
+  axes: ['wdth'],
+})
+
+// Figtree for everything else. Geometric and slightly soft, so the interface
+// stays friendly under a display face that is deliberately not.
+const body = Figtree({
+  variable: '--font-body',
+  subsets: ['latin'],
 })
 
 export const metadata: Metadata = {
-  title: 'Rezulv — results, not intentions',
+  title: 'Rezulv · results, not intentions',
   description:
     'Challenge communities with real stakes. Put money behind a goal, check in daily, get paid when you finish. A Nimiq Pay Mini App.',
   applicationName: 'Rezulv',
@@ -37,43 +41,49 @@ export const viewport: Viewport = {
   // chrome is close to impossible for a user to undo.
   maximumScale: 1,
   userScalable: false,
-  themeColor: '#0b0c0a',
+  themeColor: '#f2f1ed',
 }
 
 /**
- * Two shapes from one tree.
+ * The document only.
  *
- * Below `lg` this is the phone app: a single centred column, a bottom tab bar,
- * and enough bottom padding to clear it plus the home indicator. That is the
- * shape Nimiq Pay actually renders, and it is the one that had to stay right.
- *
- * At `lg` and up the column cap comes off, the tab bar is replaced by a sticky
- * top nav, and pages spread into their own grids. Nothing is centred in a
- * 560px gutter on a desktop any more.
+ * Fonts, the pre-paint script, the splash and the first-run welcome live here
+ * because they apply everywhere. The navigation, the footer and the phone
+ * column cap live in the (app) route group instead, so that `/welcome` can opt
+ * out of all of them. A landing page wearing the app's own nav reads as a
+ * screen you are already inside rather than as a way in.
  */
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${bricolage.variable} h-full antialiased`}
+      // The inline script below stamps data-theme and data-launched onto this
+      // element before React hydrates, so React finds attributes the server
+      // never rendered and reports a mismatch. That is the intended design, not
+      // a bug: the alternative is a flash of the wrong theme. This suppresses
+      // the warning for this element only, one level deep, which is exactly the
+      // case the escape hatch is for.
+      suppressHydrationWarning
+      className={`${display.variable} ${body.variable} ${geistMono.variable} h-full antialiased`}
     >
+      <head>
+        {/*
+          Applies the saved theme, and skips the splash and the welcome for
+          returning visitors, all before first paint. This has to be inline and blocking: anything
+          that runs after hydration would show the light page and then snap to
+          dark, or flash a splash screen and then remove it, which is worse than
+          not having either feature.
+        */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var d=document.documentElement;var t=localStorage.getItem('rezulv-theme');if(t==='dark'||t==='light')d.dataset.theme=t;if(localStorage.getItem('rezulv-launched')==='1')d.dataset.launched='1';if(localStorage.getItem('rezulv-welcomed')==='1')d.dataset.welcomed='1'}catch(e){}`,
+          }}
+        />
+      </head>
       <body className="min-h-full">
         <AppLaunch />
-        <NimiqProvider>
-          <div
-            className="flex min-h-dvh flex-col"
-            style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
-          >
-            <TopNav />
-            {/* The tab-bar clearance lives in a class, not an inline style, so
-                the lg breakpoint can actually drop it. */}
-            <div className="app-shell mx-auto flex w-full max-w-[560px] flex-1 flex-col lg:max-w-none">
-              {children}
-            </div>
-            <SiteFooter />
-          </div>
-          <TabBar />
-        </NimiqProvider>
+        <FirstRunWelcome />
+        <NimiqProvider>{children}</NimiqProvider>
       </body>
     </html>
   )

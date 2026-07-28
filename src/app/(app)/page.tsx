@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { ChallengeCard } from '@/components/challenge-card'
 import { Logo } from '@/components/logo'
 import { NetworkBadge } from '@/components/network-badge'
+import { ThemeToggle } from '@/components/theme-toggle'
 import { Button, Empty, Label } from '@/components/ui'
 import { CATEGORIES, listChallenges } from '@/lib/domain/challenges'
 import { lunaToNim } from '@/lib/scoring'
@@ -36,45 +37,67 @@ export default async function BrowsePage({
     <main className="flex-1">
       {/* Phone header. The wide header below carries the logo itself, so this
           one only shows where TopNav is hidden. */}
-      <header className="px-5 pt-6 pb-4 lg:hidden">
-        <div className="flex items-start justify-between gap-3">
+      <header className="px-4 pt-4 pb-4 lg:hidden">
+        <div className="flex items-center justify-between gap-3">
           <Link href="/" className="text-text" aria-label="Rezulv, home">
             <Logo size="sm" />
           </Link>
-          <NetworkBadge />
+          <div className="flex shrink-0 items-center gap-2">
+            <NetworkBadge />
+            <ThemeToggle />
+          </div>
         </div>
-        <h1 className="display text-text mt-4 text-[28px] leading-[1.1]">
-          Results, not <span className="text-ember">intentions</span>.
-        </h1>
-        <p className="text-muted mt-2 max-w-[42ch] text-[14px] leading-relaxed">
-          Put money behind a goal. Check in daily. Get paid when you finish.
-        </p>
+
+        {/*
+          An ink panel, the same object as the headline tile on the landing
+          board. On a phone the headline had been sitting loose on the page
+          background at the size a single line allows, which is small, and it
+          read as a caption rather than as the top of the app. Two lines inside
+          a panel is both louder and calmer: the type can be twice the size
+          because it is no longer fighting to fit one line in 375px.
+        */}
+        <div className="block-flat bg-ink text-bone mt-4 p-5">
+          <span className="label text-bone/55">Challenge communities with real stakes</span>
+          <h1 className="display mt-3 text-[clamp(30px,9.4vw,42px)] leading-[0.98]">
+            Results, not
+            <br />
+            <span className="text-sage">intentions.</span>
+          </h1>
+          <p className="text-bone/70 mt-3 text-[14px] leading-relaxed">
+            Put money behind a goal. Check in daily. Get paid when you finish.
+          </p>
+        </div>
       </header>
 
-      {/* Wide header: an editorial lede with the live numbers beside it. */}
+      {/* Wide header. The headline takes the full measure on its own row and
+          the numbers sit under it, because a one-line headline sharing a row
+          with a stats block has only about two thirds of the width to work in
+          and has to shrink to fit it. */}
       <section className="hidden lg:block">
-        <div className="wrap flex items-end justify-between gap-16 pt-16 pb-12">
-          <div>
-            <div className="flex items-center gap-3">
-              <span className="bg-ember h-2.5 w-6 rounded-full" />
-              <span className="label text-muted">Challenge communities with real stakes</span>
-            </div>
-            <h1 className="display text-text mt-5 text-[76px] leading-[0.94] tracking-[-0.03em]">
-              Results, not
-              <br />
-              <span className="text-ember">intentions</span>.
-            </h1>
-            <p className="text-muted mt-6 max-w-[52ch] text-[16px] leading-relaxed">
+        <div className="wrap pt-14 pb-10">
+          <div className="flex items-center gap-3">
+            <span className="bg-sage h-2.5 w-6 rounded-full" />
+            <span className="label text-muted">Challenge communities with real stakes</span>
+          </div>
+
+          {/* `nowrap` plus a clamp: the type shrinks to fit rather than breaking,
+              which is the only way it holds one line at every width. */}
+          <h1 className="display text-text mt-5 text-[clamp(30px,6.4vw,88px)] leading-[1.02] whitespace-nowrap">
+            Results, not <span className="text-sage">intentions.</span>
+          </h1>
+
+          <div className="mt-8 flex items-end justify-between gap-16">
+            <p className="text-muted max-w-[52ch] text-[16px] leading-relaxed">
               Put money behind a goal, check in daily, and split the pot with everyone who finishes.
               Outcomes come from check-ins and streak length only, never chance.
             </p>
-          </div>
 
-          <dl className="flex shrink-0 gap-12 pb-3">
-            <HeroStat label="Open now" value={String(open)} />
-            <HeroStat label="Listed" value={String(challenges.length)} />
-            <HeroStat label="Confirmed pots" value={`${lunaToNim(pot)} NIM`} accent={pot > 0n} />
-          </dl>
+            <dl className="flex shrink-0 gap-12">
+              <HeroStat label="Open now" value={String(open)} />
+              <HeroStat label="Listed" value={String(challenges.length)} />
+              <HeroStat label="Confirmed pots" value={`${lunaToNim(pot)} NIM`} accent={pot > 0n} />
+            </dl>
+          </div>
         </div>
       </section>
 
@@ -112,8 +135,8 @@ export default async function BrowsePage({
               />
             </div>
           ) : (
-            challenges.map((challenge) => (
-              <ChallengeCard key={challenge.id} challenge={challenge} />
+            challenges.map((challenge, i) => (
+              <ChallengeCard key={challenge.id} challenge={challenge} index={i} />
             ))
           )}
         </section>
@@ -127,7 +150,7 @@ function HeroStat({ label, value, accent }: { label: string; value: string; acce
     <div>
       <dt className="label text-faint">{label}</dt>
       <dd
-        className={`display mt-2 text-[34px] leading-none ${accent ? 'text-ember' : 'text-text'}`}
+        className={`display mt-2 text-[34px] leading-none ${accent ? 'text-sage' : 'text-text'}`}
       >
         {value}
       </dd>
@@ -139,10 +162,8 @@ function CategoryChip({ href, label, active }: { href: string; label: string; ac
   return (
     <Link
       href={href}
-      className={`shrink-0 rounded-full border px-3 py-2 transition-colors ${
-        active
-          ? 'border-ember bg-ember'
-          : 'border-line bg-surface active:border-line-bright hover:border-line-bright'
+      className={`lift shrink-0 rounded-full px-3.5 py-2 border ${
+        active ? 'bg-sage border-sage' : 'bg-surface border-line hover:border-line-bright'
       }`}
     >
       <Label className={active ? 'text-ink' : 'text-muted'}>{label}</Label>

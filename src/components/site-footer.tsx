@@ -45,7 +45,7 @@ export function SiteFooter() {
       <div className="border-line border-t">
         <div className="wrap flex items-center justify-between gap-4 py-5">
           <span className="label text-faint">Results, not intentions</span>
-          <span className="label text-faint">Nimiq Mini Apps Competition, Cycle III</span>
+          <span className="label text-faint">Nimiq Mini Apps Competition, Cycle I</span>
         </div>
       </div>
     </footer>
@@ -62,7 +62,7 @@ function FooterCol({
   const external = (href: string) => href.startsWith('http')
   return (
     <div className="flex flex-col gap-3">
-      <span className="label text-ember">{heading}</span>
+      <span className="label text-sage">{heading}</span>
       {links.map((link) =>
         external(link.href) ? (
           <a

@@ -135,6 +135,9 @@ export async function listChallenges(filter?: { category?: string; status?: stri
 
 export interface LeaderboardRow extends Standing {
   displayName: string | null
+  /** Present only when the person completed the X round trip, so it is proof. */
+  xHandle: string | null
+  xAvatarUrl: string | null
   isYou: boolean
 }
 
@@ -189,7 +192,12 @@ export async function getChallengeDetail(
   const [people, walletRows] = userIds.length
     ? await Promise.all([
         db
-          .select({ id: schema.users.id, displayName: schema.users.displayName })
+          .select({
+            id: schema.users.id,
+            displayName: schema.users.displayName,
+            xHandle: schema.users.xHandle,
+            xAvatarUrl: schema.users.xAvatarUrl,
+          })
           .from(schema.users)
           .where(inArray(schema.users.id, userIds)),
         db.select().from(schema.wallets).where(inArray(schema.wallets.userId, userIds)),
@@ -197,6 +205,9 @@ export async function getChallengeDetail(
     : [[], []]
 
   const nameBy = new Map(people.map((p) => [p.id, p.displayName]))
+  // Handle and avatar only exist for someone who completed the X round trip, so
+  // an entry here is proof of identity rather than a claim.
+  const xBy = new Map(people.map((p) => [p.id, { handle: p.xHandle, avatarUrl: p.xAvatarUrl }]))
 
   const addressBy = new Map<string, string>()
   for (const w of walletRows) {
@@ -244,6 +255,8 @@ export async function getChallengeDetail(
       ...s,
       address: s.address ? formatAddress(s.address) : null,
       displayName: nameBy.get(s.userId) ?? null,
+      xHandle: xBy.get(s.userId)?.handle ?? null,
+      xAvatarUrl: xBy.get(s.userId)?.avatarUrl ?? null,
       isYou: s.userId === viewerId,
     })),
     you: mine

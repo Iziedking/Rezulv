@@ -1,5 +1,7 @@
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { Avatar } from '@/components/avatar'
+import { BackButton } from '@/components/back-button'
+import { CategoryArt } from '@/components/category-art'
 import { ChallengeActions } from '@/components/challenge-actions'
 import { HostSettlement } from '@/components/host-settlement'
 import { ShareRow } from '@/components/share-row'
@@ -41,16 +43,18 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
     // to the window edge would make every line too long to scan.
     <main className="mx-auto w-full flex-1 lg:max-w-[860px] lg:pt-8">
       <div className="px-5 pt-5">
-        <Link href="/" className="label text-faint active:text-muted">
-          ← Browse
-        </Link>
+        <BackButton fallback="/" />
       </div>
 
-      <header className="px-5 pt-4 pb-5">
+      <div className="px-5 pt-4">
+        <CategoryArt category={challenge.category} />
+      </div>
+
+      <header className="px-5 pt-5 pb-5">
         <div className="flex items-center gap-2">
           <Pill>{CATEGORY_LABEL[challenge.category] ?? challenge.category}</Pill>
           {staked ? (
-            <Pill tone="ember">{lunaToNim(challenge.stakeLuna)} NIM to enter</Pill>
+            <Pill tone="sage">{lunaToNim(challenge.stakeLuna)} NIM to enter</Pill>
           ) : (
             <Pill>Free</Pill>
           )}
@@ -107,7 +111,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
         <section className="px-5 pb-6">
           <div className="flex items-baseline justify-between pb-3">
             <h2 className="display text-[17px] text-text">Your run</h2>
-            <span className="text-ember font-mono text-[13px]">
+            <span className="text-sage font-mono text-[13px]">
               {you.currentStreak} day streak
             </span>
           </div>
@@ -143,22 +147,31 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
               <div
                 key={row.userId}
                 className={`flex items-center gap-3 rounded-[12px] border px-4 py-3 ${
-                  row.isYou ? 'border-ember/40 bg-ember/5' : 'border-line bg-surface'
+                  row.isYou ? 'border-sage/40 bg-sage/5' : 'border-line bg-surface'
                 }`}
               >
                 <span className="w-6 shrink-0 font-mono text-[13px] text-faint">{row.rank}</span>
+                <Avatar src={row.xAvatarUrl} name={row.displayName} size={30} />
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-[14px] text-text">
                     {row.displayName ?? (row.isYou ? 'You' : 'Anonymous')}
                     {row.isYou && row.displayName ? ' (you)' : ''}
                   </div>
-                  {row.address ? <Identifier value={row.address} truncate /> : null}
+                  {/* The handle when there is one, because it is a real identity
+                      and more use than a truncated address. The address stays
+                      when there is not, since it is the only other thing that
+                      distinguishes one anonymous runner from another. */}
+                  {row.xHandle ? (
+                    <span className="identifier text-muted">@{row.xHandle}</span>
+                  ) : row.address ? (
+                    <Identifier value={row.address} truncate />
+                  ) : null}
                 </div>
                 <div className="text-right">
                   <div className="font-mono text-[13px] text-text">{row.checkinCount}</div>
                   <Label>check-ins</Label>
                 </div>
-                {row.completed ? <Pill tone="ember">Done</Pill> : null}
+                {row.completed ? <Pill tone="sage">Done</Pill> : null}
               </div>
             ))}
           </div>
@@ -177,10 +190,10 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
                     <Identifier value={p.toAddress} truncate className="mt-1 block" />
                   </div>
                   <div className="text-right">
-                    <div className="text-ember font-mono text-[15px]">
+                    <div className="text-sage font-mono text-[15px]">
                       {lunaToNim(p.amountLuna)} NIM
                     </div>
-                    <Pill tone={p.status === 'confirmed' ? 'ember' : 'warn'} className="mt-1">
+                    <Pill tone={p.status === 'confirmed' ? 'sage' : 'warn'} className="mt-1">
                       {p.status === 'confirmed' ? 'Paid' : 'Owed'}
                     </Pill>
                   </div>
@@ -218,7 +231,7 @@ function Metric({
   const content = (
     <>
       <Label>{label}</Label>
-      <div className={`mt-1 font-mono text-[15px] ${accent ? 'text-ember' : 'text-text'}`}>
+      <div className={`mt-1 font-mono text-[15px] ${accent ? 'text-sage' : 'text-text'}`}>
         {value}
       </div>
     </>

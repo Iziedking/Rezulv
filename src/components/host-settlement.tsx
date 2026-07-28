@@ -108,7 +108,7 @@ export function HostSettlement({ detail }: { detail: ChallengeDetail }) {
       <div className="flex items-center justify-between gap-3 pb-3">
         <h2 className="display text-[17px] text-text">Settlement</h2>
         {rows.length > 0 ? (
-          <Pill tone={outstanding === 0 ? 'ember' : 'warn'}>
+          <Pill tone={outstanding === 0 ? 'sage' : 'warn'}>
             {outstanding === 0 ? 'All paid' : `${outstanding} outstanding`}
           </Pill>
         ) : null}
@@ -140,12 +140,12 @@ export function HostSettlement({ detail }: { detail: ChallengeDetail }) {
                   <Identifier value={row.toAddress} truncate className="mt-1 block" />
                 </div>
                 <div className="text-right">
-                  <div className="text-ember font-mono text-[15px]">
+                  <div className="text-sage font-mono text-[15px]">
                     {lunaToNim(row.amountLuna)} NIM
                   </div>
                   <Pill
                     tone={
-                      row.status === 'confirmed' ? 'ember' : row.status === 'pending' ? 'warn' : 'neutral'
+                      row.status === 'confirmed' ? 'sage' : row.status === 'pending' ? 'warn' : 'neutral'
                     }
                     className="mt-1"
                   >
