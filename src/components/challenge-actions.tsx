@@ -156,7 +156,7 @@ export function ChallengeActions({ detail }: { detail: ChallengeDetail }) {
     <div className="flex flex-col gap-3">
       {error ? <ErrorNote>{error}</ErrorNote> : null}
       {notice ? (
-        <div className="rounded-[12px] border border-acid/40 bg-acid/10 px-4 py-3 text-[14px] leading-relaxed text-acid">
+        <div className="rounded-[12px] border border-ember/40 bg-ember/10 px-4 py-3 text-[14px] leading-relaxed text-ember">
           {notice}
         </div>
       ) : null}

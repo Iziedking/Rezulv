@@ -87,7 +87,7 @@ export default function ProfilePage() {
     .reduce((sum, p) => sum + BigInt(p.amountLuna), 0n)
 
   return (
-    <main className="flex-1">
+    <main className="mx-auto w-full flex-1 lg:max-w-[760px] lg:pt-8">
       <PageHeader title="You" subtitle="Your runs, your streaks, and what you are owed." />
 
       <div className="flex flex-col gap-5 px-5 pb-10">
@@ -119,7 +119,7 @@ export default function ProfilePage() {
           <div className="flex items-center justify-between gap-3">
             <Label>Nimiq wallet</Label>
             {wallet ? (
-              <Pill tone={wallet.verified ? 'acid' : 'warn'}>
+              <Pill tone={wallet.verified ? 'ember' : 'warn'}>
                 {wallet.verified
                   ? wallet.verifiedVia === 'payment'
                     ? 'Verified by payment'
@@ -160,9 +160,9 @@ export default function ProfilePage() {
         </Card>
 
         {owedTotal > 0n ? (
-          <Card className="border-acid/40 bg-acid/5">
+          <Card className="border-ember/40 bg-ember/5">
             <Label>Owed to you</Label>
-            <div className="text-acid mt-1 font-mono text-[22px]">{lunaToNim(owedTotal)} NIM</div>
+            <div className="text-ember mt-1 font-mono text-[22px]">{lunaToNim(owedTotal)} NIM</div>
             <p className="mt-2 text-[13px] leading-relaxed text-muted">
               Waiting on the host to send it. The challenge page shows whether they have.
             </p>
@@ -189,7 +189,7 @@ export default function ProfilePage() {
               <h2 className="display pb-3 text-[17px] text-text">Badges</h2>
               <div className="flex flex-wrap gap-2">
                 {me.badges.map((b) => (
-                  <Pill key={b.id} tone={b.earned ? 'acid' : 'neutral'}>
+                  <Pill key={b.id} tone={b.earned ? 'ember' : 'neutral'}>
                     {b.label}
                   </Pill>
                 ))}
@@ -215,11 +215,11 @@ export default function ProfilePage() {
                       <div className="flex items-start justify-between gap-3">
                         <h3 className="display text-[16px] leading-snug text-text">{run.title}</h3>
                         {run.completed ? (
-                          <Pill tone="acid">Done</Pill>
+                          <Pill tone="ember">Done</Pill>
                         ) : run.hasEnded ? (
                           <Pill tone="danger">Missed</Pill>
                         ) : run.checkedInToday ? (
-                          <Pill tone="acid">Today done</Pill>
+                          <Pill tone="ember">Today done</Pill>
                         ) : (
                           <Pill tone="warn">Today open</Pill>
                         )}
@@ -278,7 +278,7 @@ function Stat({
   const content = (
     <>
       <Label>{label}</Label>
-      <div className={`mt-1 font-mono text-[15px] ${accent ? 'text-acid' : 'text-text'}`}>
+      <div className={`mt-1 font-mono text-[15px] ${accent ? 'text-ember' : 'text-text'}`}>
         {value}
       </div>
     </>

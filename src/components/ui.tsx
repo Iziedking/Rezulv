@@ -59,7 +59,7 @@ export function Identifier({
 
 const TONES = {
   neutral: 'border-line bg-surface-2 text-muted',
-  acid: 'border-acid/40 bg-acid/10 text-acid',
+  ember: 'border-ember/40 bg-ember/10 text-ember',
   danger: 'border-danger/40 bg-danger/10 text-danger',
   warn: 'border-warn/40 bg-warn/10 text-warn',
 } as const
@@ -95,7 +95,7 @@ export function Button({
   variant?: 'primary' | 'ghost' | 'danger'
 }) {
   const styles = {
-    primary: 'bg-acid text-ink font-semibold active:bg-acid-dim disabled:bg-line disabled:text-faint',
+    primary: 'bg-ember text-ink font-semibold active:bg-ember-dim disabled:bg-line disabled:text-faint',
     ghost:
       'border border-line bg-transparent text-text active:bg-surface-2 disabled:text-faint disabled:border-line',
     danger: 'border border-danger/50 bg-danger/10 text-danger active:bg-danger/20',

@@ -3,7 +3,7 @@ import { cx } from './ui'
 /**
  * The whole challenge at a glance: one cell per day.
  *
- * Filled acid means a check-in landed. Outlined means today, still open.
+ * Filled ember means a check-in landed. Outlined means today, still open.
  * Signal red means a day inside the window that was missed, and it is the only
  * place in the product besides errors where red appears, so a broken run is
  * unmistakable.
@@ -35,8 +35,8 @@ export function StreakGrid({
             aria-label={`Day ${day + 1}: ${checked ? 'done' : missed ? 'missed' : isToday ? 'today' : 'upcoming'}`}
             className={cx(
               'h-6 w-6 rounded-[5px] border text-center font-mono text-[9px] leading-[22px]',
-              checked && 'border-acid bg-acid text-ink',
-              !checked && isToday && 'border-acid text-acid',
+              checked && 'border-ember bg-ember text-ink',
+              !checked && isToday && 'border-ember text-ember',
               !checked && missed && 'border-danger/40 bg-danger/10 text-danger/70',
               !checked && !isToday && !missed && 'border-line text-faint',
             )}

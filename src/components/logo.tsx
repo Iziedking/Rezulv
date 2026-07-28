@@ -1,29 +1,33 @@
 import { cx } from './ui'
 
 /**
- * Acid is tuned for ink. On a light surface it drops to roughly 1.2:1 and the
- * check all but disappears, so light artwork uses the darker mix instead. Both
- * live here rather than in each caller, so nobody has to remember the rule.
+ * Ember is tuned for ink. On a light surface it loses most of its contrast, so
+ * light artwork uses the deeper mix. Both live here rather than in each caller,
+ * so nobody has to remember the rule.
  */
-export const ACID = '#c8ff00'
-export const ACID_ON_LIGHT = '#a4d000'
+export const EMBER = '#ff7f32'
+export const EMBER_ON_LIGHT = '#e2600f'
 
 /**
- * The Rezulv mark.
+ * The Rezulv mark: an R whose leg does not stop.
  *
- * A rounded square, which is the day cell from the streak grid, holding a check
- * in acid. The check is deliberately the same shape as the `v` that ends the
- * wordmark, so the emblem and the logotype are the same idea drawn twice: the
- * day you showed up.
+ * The stem and bowl are drawn as one closed path with the counter punched out,
+ * so the letter reads as a single cut shape rather than parts assembled. The
+ * leg is separate and in ember, and instead of planting on the baseline the way
+ * an R's leg normally does, it kicks back up past the bowl.
  *
- * The ring takes `currentColor` so the mark inherits whatever it sits on. The
- * check keeps its accent at every size, because dropping it would leave a
- * generic tick in a box.
+ * That upstroke is the whole product in one gesture. Everything else in Rezulv
+ * is about the difference between stopping and carrying on, so the letter does
+ * the same thing: it descends, hits the floor, and goes up anyway.
+ *
+ * The body takes `currentColor` so the mark inherits whatever it sits on. The
+ * leg keeps its accent at every size, because it is the half that means
+ * something.
  */
 export function Mark({
   className,
   title,
-  accent = ACID,
+  accent = EMBER,
 }: {
   className?: string
   title?: string
@@ -37,37 +41,46 @@ export function Mark({
       aria-label={title}
       aria-hidden={title ? undefined : true}
     >
-      <rect
-        x="7"
-        y="7"
-        width="86"
-        height="86"
-        rx="25"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="6.5"
-      />
-      <path
-        d="M31.5 51 L44 63.5 L68.5 35"
-        fill="none"
-        stroke={accent}
-        strokeWidth="11"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <g transform="translate(-4.5 3.5)">
+        {/* Stem and bowl as one cut shape, counter punched out by evenodd. */}
+        <path
+          d="M14 10 H46 A21 21 0 0 1 46 52 H28 V76 H14 Z M28 24 H46 A7 7 0 0 1 46 38 H28 Z"
+          fill="currentColor"
+          fillRule="evenodd"
+        />
+        {/* The leg, in the letter's own colour, so the R is complete and legible
+            on its own before the accent does anything. */}
+        <path
+          d="M40 50 L60 76"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="14"
+          strokeLinecap="round"
+        />
+        {/* The same stroke carrying on past where a leg would stop. Same width,
+            same round cap, so it reads as one movement that changes colour at
+            the floor rather than as a second mark laid on top. */}
+        <path
+          d="M60 76 L88 34"
+          fill="none"
+          stroke={accent}
+          strokeWidth="14"
+          strokeLinecap="round"
+        />
+      </g>
     </svg>
   )
 }
 
 /**
  * Mark plus logotype. `rezul` in the inherited colour, the final `v` in the
- * accent, rhyming with the check inside the mark.
+ * accent, so the wordmark ends on the same upstroke the mark ends on.
  */
 export function Logo({
   className,
   size = 'md',
   markOnly,
-  accent = ACID,
+  accent = EMBER,
 }: {
   className?: string
   size?: 'sm' | 'md' | 'lg'

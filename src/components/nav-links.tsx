@@ -37,7 +37,7 @@ export function NavLinks() {
             <span
               className={cx(
                 'mt-1.5 block h-[2px] rounded-full transition-colors',
-                active ? 'bg-acid' : 'bg-transparent',
+                active ? 'bg-ember' : 'bg-transparent',
               )}
             />
           </Link>
@@ -62,7 +62,7 @@ export function TabLinks() {
             aria-current={active ? 'page' : undefined}
             className={cx(
               'label flex-1 py-4 text-center transition-colors',
-              active ? 'text-acid' : 'text-faint active:text-muted',
+              active ? 'text-ember' : 'text-faint active:text-muted',
             )}
           >
             {tab.label}

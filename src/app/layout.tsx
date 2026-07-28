@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from 'next'
 import { Archivo, Geist, Geist_Mono } from 'next/font/google'
 import { NimiqProvider } from '@/components/nimiq-provider'
+import { SiteFooter } from '@/components/site-footer'
 import { TabBar } from '@/components/tab-bar'
+import { TopNav } from '@/components/top-nav'
 import './globals.css'
 
 const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] })
@@ -31,6 +33,17 @@ export const viewport: Viewport = {
   themeColor: '#0b0c0a',
 }
 
+/**
+ * Two shapes from one tree.
+ *
+ * Below `lg` this is the phone app: a single centred column, a bottom tab bar,
+ * and enough bottom padding to clear it plus the home indicator. That is the
+ * shape Nimiq Pay actually renders, and it is the one that had to stay right.
+ *
+ * At `lg` and up the column cap comes off, the tab bar is replaced by a sticky
+ * top nav, and pages spread into their own grids. Nothing is centred in a
+ * 560px gutter on a desktop any more.
+ */
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
@@ -40,13 +53,16 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="min-h-full">
         <NimiqProvider>
           <div
-            className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col"
-            style={{
-              paddingTop: 'env(safe-area-inset-top, 0px)',
-              paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 72px)',
-            }}
+            className="flex min-h-dvh flex-col"
+            style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
           >
-            {children}
+            <TopNav />
+            {/* The tab-bar clearance lives in a class, not an inline style, so
+                the lg breakpoint can actually drop it. */}
+            <div className="app-shell mx-auto flex w-full max-w-[560px] flex-1 flex-col lg:max-w-none">
+              {children}
+            </div>
+            <SiteFooter />
           </div>
           <TabBar />
         </NimiqProvider>

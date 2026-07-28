@@ -36,7 +36,10 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
   const isHost = session?.userId === challenge.hostUserId
 
   return (
-    <main className="flex-1">
+    // A reading measure on wide screens rather than the full 1240px grid. This
+    // page is a column of prose, numbers and a leaderboard, and stretching it
+    // to the window edge would make every line too long to scan.
+    <main className="mx-auto w-full flex-1 lg:max-w-[860px] lg:pt-8">
       <div className="px-5 pt-5">
         <Link href="/" className="label text-faint active:text-muted">
           ← Browse
@@ -47,7 +50,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
         <div className="flex items-center gap-2">
           <Pill>{CATEGORY_LABEL[challenge.category] ?? challenge.category}</Pill>
           {staked ? (
-            <Pill tone="acid">{lunaToNim(challenge.stakeLuna)} NIM to enter</Pill>
+            <Pill tone="ember">{lunaToNim(challenge.stakeLuna)} NIM to enter</Pill>
           ) : (
             <Pill>Free</Pill>
           )}
@@ -104,7 +107,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
         <section className="px-5 pb-6">
           <div className="flex items-baseline justify-between pb-3">
             <h2 className="display text-[17px] text-text">Your run</h2>
-            <span className="text-acid font-mono text-[13px]">
+            <span className="text-ember font-mono text-[13px]">
               {you.currentStreak} day streak
             </span>
           </div>
@@ -140,7 +143,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
               <div
                 key={row.userId}
                 className={`flex items-center gap-3 rounded-[12px] border px-4 py-3 ${
-                  row.isYou ? 'border-acid/40 bg-acid/5' : 'border-line bg-surface'
+                  row.isYou ? 'border-ember/40 bg-ember/5' : 'border-line bg-surface'
                 }`}
               >
                 <span className="w-6 shrink-0 font-mono text-[13px] text-faint">{row.rank}</span>
@@ -155,7 +158,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
                   <div className="font-mono text-[13px] text-text">{row.checkinCount}</div>
                   <Label>check-ins</Label>
                 </div>
-                {row.completed ? <Pill tone="acid">Done</Pill> : null}
+                {row.completed ? <Pill tone="ember">Done</Pill> : null}
               </div>
             ))}
           </div>
@@ -174,10 +177,10 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
                     <Identifier value={p.toAddress} truncate className="mt-1 block" />
                   </div>
                   <div className="text-right">
-                    <div className="text-acid font-mono text-[15px]">
+                    <div className="text-ember font-mono text-[15px]">
                       {lunaToNim(p.amountLuna)} NIM
                     </div>
-                    <Pill tone={p.status === 'confirmed' ? 'acid' : 'warn'} className="mt-1">
+                    <Pill tone={p.status === 'confirmed' ? 'ember' : 'warn'} className="mt-1">
                       {p.status === 'confirmed' ? 'Paid' : 'Owed'}
                     </Pill>
                   </div>
@@ -215,7 +218,7 @@ function Metric({
   const content = (
     <>
       <Label>{label}</Label>
-      <div className={`mt-1 font-mono text-[15px] ${accent ? 'text-acid' : 'text-text'}`}>
+      <div className={`mt-1 font-mono text-[15px] ${accent ? 'text-ember' : 'text-text'}`}>
         {value}
       </div>
     </>

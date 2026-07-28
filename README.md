@@ -167,7 +167,10 @@ src/
     me/page.tsx           runs, streaks, badges, what you are owed
     api/                  session, wallet, challenges, join, stake,
                           checkin, settle, payouts, me, health
+    brand/page.tsx        live lockup, for brand-kit screenshots
+    icon.svg              favicon
   components/             UI, dark-first and mobile-first
+    logo.tsx              the mark and the lockup
   lib/
     config.ts             zod-validated env, single source
     scoring.ts            pure deterministic core: days, streaks, settlement
@@ -181,19 +184,55 @@ src/
       memo.ts             the payment binding
       verify.ts           on-chain confirmation
     client/               browser-side wallet and fetch wrappers
+public/brand/             logo assets and the brand rules
 test/                     unit tests
-scripts/                  seed, smoke, cleanup
+scripts/                  seed, smoke, cleanup, brand rasters
 drizzle/                  migration SQL, checked in
 ```
 
 ## Design
 
-Dark first, because it lives inside a WebView on a phone. One accent, acid
-`#C8FF00`, spent on a single idea: you showed up. Signal red appears only on
+Dark first, because it lives inside a WebView on a phone. One accent, ember
+`#FF7F32`, spent on a single idea: you showed up. Danger red appears only on
 broken streaks and failures, so when it appears it means something. Every
 on-chain identifier renders in monospace, which tells the user they are looking at
 something real they can check. Motion is one animation, tied to a check-in
 landing, and it honours `prefers-reduced-motion`.
+
+Danger sits on the rose side of red at `#FF3B5C`. A warmer red next to an orange
+accent reads as a louder version of the brand rather than as a failure.
+
+### The mark
+
+An **R whose leg does not stop**. It descends the way any R's leg does, reaches
+the floor, and then goes up anyway, changing colour at the turn. The letter is
+complete in one colour before the accent does anything, so it still reads as an
+R at sixteen pixels and the ember upstroke reads as a continuation rather than
+as a second mark laid on top.
+
+Assets and the usage rules live in [`public/brand`](public/brand/README.md), and
+`/brand` renders the lockup live with Archivo loaded for clean screenshots. The
+rasters regenerate from geometry with `python scripts/render-brand.py`, so the
+mark has no font dependency.
+
+### Two shapes from one tree
+
+Below `lg` this is the phone app: one 560px column, a bottom tab bar, safe-area
+padding. That is the shape Nimiq Pay actually renders and it is the one that had
+to stay right. At `lg` the column cap comes off, a sticky top nav replaces the
+tab bar, and the feed spreads to two then three columns inside a 1240px measure.
+Reading pages keep their own narrower measure rather than stretching to the
+window edge.
+
+| Width | Feed columns | Navigation |
+|---|---|---|
+| 390 | 1 | bottom tab bar |
+| 820 | 1 | bottom tab bar |
+| 1100 | 2 | top nav |
+| 1500 | 3 | top nav |
+
+Card columns are tied to `lg` rather than `md` on purpose: the width cap only
+lifts at `lg`, so going two-up earlier would split 560px into two 270px cards.
 
 ## Known limits
 

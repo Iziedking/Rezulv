@@ -71,7 +71,7 @@ export default function NewChallengePage() {
   }
 
   return (
-    <main className="flex-1">
+    <main className="mx-auto w-full flex-1 lg:max-w-[680px] lg:pt-8">
       <PageHeader
         title="Host a challenge"
         subtitle="Set the goal, the length, and whether there is money on it."
@@ -113,7 +113,7 @@ export default function NewChallengePage() {
                 type="button"
                 onClick={() => setCategory(c.id)}
                 className={`shrink-0 rounded-full border px-3 py-2 transition-colors ${
-                  category === c.id ? 'border-acid bg-acid' : 'border-line bg-surface'
+                  category === c.id ? 'border-ember bg-ember' : 'border-line bg-surface'
                 }`}
               >
                 <Label className={category === c.id ? 'text-ink' : 'text-muted'}>{c.label}</Label>
@@ -186,7 +186,7 @@ export default function NewChallengePage() {
               <div className="flex items-center justify-between gap-3">
                 <Label>You are the treasury</Label>
                 {wallet ? (
-                  <Pill tone={wallet.verified ? 'acid' : 'warn'}>
+                  <Pill tone={wallet.verified ? 'ember' : 'warn'}>
                     {wallet.verified ? 'Verified' : 'Unverified'}
                   </Pill>
                 ) : null}
@@ -270,10 +270,10 @@ function RuleOption({
       type="button"
       onClick={onClick}
       className={`rounded-[12px] border px-4 py-3 text-left transition-colors ${
-        active ? 'border-acid bg-acid/10' : 'border-line bg-surface'
+        active ? 'border-ember bg-ember/10' : 'border-line bg-surface'
       }`}
     >
-      <div className={`text-[14px] font-semibold ${active ? 'text-acid' : 'text-text'}`}>
+      <div className={`text-[14px] font-semibold ${active ? 'text-ember' : 'text-text'}`}>
         {title}
       </div>
       <div className="mt-1 text-[13px] leading-relaxed text-muted">{body}</div>

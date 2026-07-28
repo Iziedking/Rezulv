@@ -6,50 +6,76 @@ Run from the repo root:
 
 The mark is pure geometry, so PIL is enough and no font has to be installed.
 Everything is drawn on a 4x canvas and downsampled, because PIL does not
-antialias and the ring edge shows it badly otherwise.
+antialias and the bowl arc shows it badly otherwise.
+
+The letter is built through an 'L' mask rather than drawn directly, because the
+counter has to be punched out of the bowl and that has to work on a transparent
+background as well as on the ink squircle.
 
 Geometry here must stay in step with src/components/logo.tsx, src/app/icon.svg
-and public/brand/*.svg. If you move the check, move it in all four.
+and public/brand/*.svg. If you move the leg, move it in all four.
 """
 from PIL import Image, ImageDraw
 
 INK = (11, 12, 10, 255)
 CREAM = (243, 244, 239, 255)
-ACID = (200, 255, 0, 255)
+EMBER = (255, 127, 50, 255)
 
 SS = 4  # supersample factor
 
-CHECK = [(31.5, 51), (44, 63.5), (68.5, 35)]
-CHECK_W = 11
+# The 0..100 design grid, matching the SVG paths exactly.
+OFFSET = (-4.5, 3.5)
+STEM_BOWL_RECT = (14, 10, 46, 52)      # top block, stem plus the bowl's flat part
+BOWL_ARC = (25, 10, 67, 52)            # ellipse whose right half is the bowl
+STEM_RECT = (14, 52, 28, 76)           # stem below the bowl
+COUNTER_RECT = (28, 24, 46, 38)        # the hole, flat part
+COUNTER_ARC = (39, 24, 53, 38)         # the hole, round part
+LEG = ((40, 50), (60, 76))             # the letter's own leg
+RISE = ((60, 76), (88, 34))            # where the leg carries on, in ember
+STROKE_W = 14
 
 
 def render(size: int, background: bool) -> Image.Image:
     """background=True draws the ink squircle app icon, False leaves it transparent."""
     w = size * SS
-    u = w / 100.0  # one unit of the 0..100 design grid
+    u = w / 100.0  # one unit of the design grid
+    pad = 0.8 if background else 1.0  # the icon needs breathing room inside the squircle
+
+    def pt(x, y):
+        """Design-grid point to canvas pixels, with the centring offset and icon padding."""
+        x, y = x + OFFSET[0], y + OFFSET[1]
+        return ((x - 50) * pad + 50) * u, ((y - 50) * pad + 50) * u
+
+    def box(x0, y0, x1, y1):
+        a, b = pt(x0, y0)
+        c, d = pt(x1, y1)
+        return [a, b, c, d]
+
+    def stroke(draw, seg, fill):
+        a, b = pt(*seg[0]), pt(*seg[1])
+        width = STROKE_W * u * pad
+        draw.line([a, b], fill=fill, width=round(width))
+        r = width / 2
+        for x, y in (a, b):  # round caps, which PIL's line does not provide
+            draw.ellipse([x - r, y - r, x + r, y + r], fill=fill)
+
     img = Image.new('RGBA', (w, w), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-
     if background:
-        d.rounded_rectangle([0, 0, w - 1, w - 1], radius=24 * u, fill=INK)
-        inset, radius, stroke = 11, 21, 5.5
-    else:
-        inset, radius, stroke = 7, 25, 6.5
+        ImageDraw.Draw(img).rounded_rectangle([0, 0, w - 1, w - 1], radius=24 * u, fill=INK)
 
-    d.rounded_rectangle(
-        [inset * u, inset * u, (100 - inset) * u, (100 - inset) * u],
-        radius=radius * u,
-        outline=CREAM,
-        width=round(stroke * u),
-    )
+    # The letter body, as a mask so the counter can be punched on any background.
+    mask = Image.new('L', (w, w), 0)
+    m = ImageDraw.Draw(mask)
+    m.rectangle(box(*STEM_BOWL_RECT), fill=255)
+    m.ellipse(box(*BOWL_ARC), fill=255)
+    m.rectangle(box(*STEM_RECT), fill=255)
+    m.rectangle(box(*COUNTER_RECT), fill=0)
+    m.ellipse(box(*COUNTER_ARC), fill=0)
+    stroke(m, LEG, 255)
+    img.paste(CREAM, (0, 0), mask)
 
-    # The check, with round caps and joins faked by discs at every vertex,
-    # because PIL only offers flat caps.
-    pts = [(x * u, y * u) for x, y in CHECK]
-    d.line(pts, fill=ACID, width=round(CHECK_W * u), joint='curve')
-    r = CHECK_W * u / 2
-    for x, y in pts:
-        d.ellipse([x - r, y - r, x + r, y + r], fill=ACID)
+    # The ember upstroke sits on top, so the join at the foot stays clean.
+    stroke(ImageDraw.Draw(img), RISE, EMBER)
 
     return img.resize((size, size), Image.LANCZOS)
 

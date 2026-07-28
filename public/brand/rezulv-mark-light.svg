@@ -1,5 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
   <title>Rezulv mark, for light surfaces</title>
-  <rect x="7" y="7" width="86" height="86" rx="25" fill="none" stroke="#0b0c0a" stroke-width="6.5"/>
-  <path d="M31.5 51 L44 63.5 L68.5 35" fill="none" stroke="#a4d000" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="translate(-4.5 3.5)">
+    <path d="M14 10 H46 A21 21 0 0 1 46 52 H28 V76 H14 Z M28 24 H46 A7 7 0 0 1 46 38 H28 Z" fill="#0b0c0a" fill-rule="evenodd"/>
+    <path d="M40 50 L60 76" fill="none" stroke="#0b0c0a" stroke-width="14" stroke-linecap="round"/>
+    <path d="M60 76 L88 34" fill="none" stroke="#e2600f" stroke-width="14" stroke-linecap="round"/>
+  </g>
 </svg>

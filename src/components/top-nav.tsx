@@ -30,7 +30,7 @@ export function TopNav() {
           <NetworkBadge />
           <Link
             href="/new"
-            className="label bg-acid text-ink rounded-full px-4 py-2.5 transition-opacity hover:opacity-90"
+            className="label bg-ember text-ink rounded-full px-4 py-2.5 transition-opacity hover:opacity-90"
           >
             Host a challenge
           </Link>

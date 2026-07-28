@@ -1,47 +1,25 @@
-'use client'
-
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import { cx } from './ui'
+import { TabLinks } from './nav-links'
 
 /**
  * Three destinations, fixed to the bottom, sitting above the home indicator.
  *
- * A WebView inside Nimiq Pay has no browser chrome and no reliable back
- * button, so navigation has to be visible at all times or people get stranded.
+ * A WebView inside Nimiq Pay has no browser chrome and no reliable back button,
+ * so navigation has to be visible at all times or people get stranded. On wide
+ * screens it steps aside for TopNav, where a bar welded to the bottom of a
+ * 1440px window would just look wrong.
+ *
+ * The background is fully opaque rather than bg-ink/95. This bar is the last
+ * thing on screen in a WebView, and cards scrolling faintly under a translucent
+ * one read as a rendering fault rather than as depth.
  */
-
-const TABS = [
-  { href: '/', label: 'Browse', match: (p: string) => p === '/' || p.startsWith('/c/') },
-  { href: '/new', label: 'Host', match: (p: string) => p === '/new' },
-  { href: '/me', label: 'You', match: (p: string) => p === '/me' },
-]
-
 export function TabBar() {
-  const pathname = usePathname()
-
   return (
     <nav
-      className="border-line bg-ink/95 fixed inset-x-0 bottom-0 z-20 border-t backdrop-blur-none"
+      className="border-line bg-ink fixed inset-x-0 bottom-0 z-20 border-t lg:hidden"
       style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
     >
       <div className="mx-auto flex w-full max-w-[560px]">
-        {TABS.map((tab) => {
-          const active = tab.match(pathname)
-          return (
-            <Link
-              key={tab.href}
-              href={tab.href}
-              aria-current={active ? 'page' : undefined}
-              className={cx(
-                'label flex-1 py-4 text-center transition-colors',
-                active ? 'text-acid' : 'text-faint active:text-muted',
-              )}
-            >
-              {tab.label}
-            </Link>
-          )
-        })}
+        <TabLinks />
       </div>
     </nav>
   )

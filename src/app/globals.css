@@ -3,7 +3,7 @@
 /*
   Rezulv design tokens.
 
-  Dark first, because this lives inside Nimiq Pay on a phone. One accent, acid,
+  Dark first, because this lives inside Nimiq Pay on a phone. One accent, ember,
   and it is spent on exactly one idea: you showed up. Signal red is reserved
   for broken streaks and failures and appears nowhere else, so when it does
   appear it means something.
@@ -24,12 +24,19 @@
   --color-muted: #8f958a;
   --color-faint: #61665c;
 
-  --color-acid: #c8ff00;
-  --color-acid-dim: #93bd00;
-  --color-acid-ink: #0b0c0a;
+  --color-ember: #ff7f32;
+  --color-ember-dim: #d9631f;
+  --color-ember-ink: #0b0c0a;
 
-  --color-danger: #ff4d3d;
-  --color-warn: #ffb020;
+  /*
+    Both of these moved when the accent went orange. #ff4d3d sat a few degrees
+    off ember and read as a slightly angrier version of the brand rather than
+    as a failure, and the old #ffb020 amber was orange with the life drained
+    out of it. Danger is now clearly rose-red, and warn is a desaturated gold
+    that advises without competing.
+  */
+  --color-danger: #ff3b5c;
+  --color-warn: #e0b341;
 
   --font-display: var(--font-display), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
@@ -123,13 +130,46 @@ body {
 
 /* Focus that is visible against ink without a browser-default blue ring. */
 :focus-visible {
-  outline: 2px solid #c8ff00;
+  outline: 2px solid #ff7f32;
   outline-offset: 2px;
 }
 
 ::selection {
-  background: #c8ff00;
+  background: #ff7f32;
   color: #0b0c0a;
+}
+
+/*
+  Clearance for the fixed bottom tab bar plus the home indicator. A class rather
+  than an inline style, because the lg breakpoint swaps the tab bar for the top
+  nav and an inline style could not be overridden by a utility.
+*/
+.app-shell {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 72px);
+}
+
+@media (min-width: 1024px) {
+  .app-shell {
+    padding-bottom: 0;
+  }
+}
+
+/*
+  The wide-screen content measure. Pages set their own grids inside it; this
+  only decides how far the content is allowed to spread and how far it sits
+  from the edge of the window.
+*/
+.wrap {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: 20px;
+}
+
+@media (min-width: 1024px) {
+  .wrap {
+    max-width: 1240px;
+    padding-inline: 32px;
+  }
 }
 
 /* Horizontal category rail: scrollable, but without a visible scrollbar. */

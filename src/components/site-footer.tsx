@@ -62,7 +62,7 @@ function FooterCol({
   const external = (href: string) => href.startsWith('http')
   return (
     <div className="flex flex-col gap-3">
-      <span className="label text-acid">{heading}</span>
+      <span className="label text-ember">{heading}</span>
       {links.map((link) =>
         external(link.href) ? (
           <a
