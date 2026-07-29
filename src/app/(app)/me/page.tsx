@@ -8,6 +8,7 @@ import { BackButton } from '@/components/back-button'
 import { ConnectX, type XIdentity } from '@/components/connect-x'
 import { LogoLoader } from '@/components/logo-loader'
 import { useNimiq } from '@/components/nimiq-provider'
+import { OpenInNimiqPay } from '@/components/open-in-nimiq-pay'
 import { StreakGrid } from '@/components/streak-grid'
 import { BONE, CATEGORY_LABEL, MEADOW, MOSS, SAGE_TINT, toneAt } from '@/components/tones'
 import { Button, Card, Empty, ErrorNote, Identifier, Label, PageHeader, Pill } from '@/components/ui'
@@ -154,14 +155,13 @@ export default function ProfilePage() {
                 challenges work without one.
               </p>
               <div className="mt-4">
-                <Button onClick={connectWallet} disabled={connecting || !insideNimiqPay}>
-                  {connecting ? 'Connecting…' : 'Connect Nimiq wallet'}
-                </Button>
-                {!insideNimiqPay ? (
-                  <p className="mt-2 text-[13px] leading-relaxed text-muted">
-                    Open Rezulv inside Nimiq Pay to connect a wallet.
-                  </p>
-                ) : null}
+                {insideNimiqPay ? (
+                  <Button onClick={connectWallet} disabled={connecting}>
+                    {connecting ? 'Connecting…' : 'Connect Nimiq wallet'}
+                  </Button>
+                ) : (
+                  <OpenInNimiqPay reason="Your wallet is what entry fees are paid from and what winnings are paid back to, and it lives in Nimiq Pay rather than in this browser." />
+                )}
               </div>
             </>
           )}
