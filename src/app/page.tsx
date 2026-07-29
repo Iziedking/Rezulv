@@ -40,7 +40,7 @@ export default function WelcomePage() {
       <WelcomeContent
         action={
           <Link
-            href="/browse"
+            href="/start"
             className="lift bg-sage text-ink inline-flex min-h-[48px] w-full items-center justify-center rounded-full px-6 text-[16px] font-semibold"
           >
             Enter Rezulv
