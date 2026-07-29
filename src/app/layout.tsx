@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { Archivo, Figtree, Geist_Mono } from 'next/font/google'
 import { AppLaunch } from '@/components/app-launch'
-import { FirstRunWelcome } from '@/components/first-run-welcome'
 import { NimiqProvider } from '@/components/nimiq-provider'
 import './globals.css'
 
@@ -57,32 +56,29 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html
       lang="en"
-      // The inline script below stamps data-theme and data-launched onto this
-      // element before React hydrates, so React finds attributes the server
-      // never rendered and reports a mismatch. That is the intended design, not
-      // a bug: the alternative is a flash of the wrong theme. This suppresses
-      // the warning for this element only, one level deep, which is exactly the
-      // case the escape hatch is for.
+      // The inline script below stamps data-theme onto this element before
+      // React hydrates, so React finds an attribute the server never rendered
+      // and reports a mismatch. That is the intended design, not a bug: the
+      // alternative is a flash of the wrong theme. This suppresses the warning
+      // for this element only, one level deep, which is exactly the case the
+      // escape hatch is for.
       suppressHydrationWarning
       className={`${display.variable} ${body.variable} ${geistMono.variable} h-full antialiased`}
     >
       <head>
         {/*
-          Applies the saved theme, and skips the splash and the welcome for
-          returning visitors, all before first paint. This has to be inline and blocking: anything
-          that runs after hydration would show the light page and then snap to
-          dark, or flash a splash screen and then remove it, which is worse than
-          not having either feature.
+          Applies the saved theme before first paint. This has to be inline and
+          blocking: anything that runs after hydration would show the light page
+          and then snap to dark, which is worse than not having the feature.
         */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var d=document.documentElement;var t=localStorage.getItem('rezulv-theme');if(t==='dark'||t==='light')d.dataset.theme=t;if(localStorage.getItem('rezulv-launched')==='1')d.dataset.launched='1';if(localStorage.getItem('rezulv-welcomed')==='1')d.dataset.welcomed='1'}catch(e){}`,
+            __html: `try{var d=document.documentElement;var t=localStorage.getItem('rezulv-theme');if(t==='dark'||t==='light')d.dataset.theme=t}catch(e){}`,
           }}
         />
       </head>
       <body className="min-h-full">
         <AppLaunch />
-        <FirstRunWelcome />
         <NimiqProvider>{children}</NimiqProvider>
       </body>
     </html>

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { miniAppDeeplink } from '@/lib/nimiq/deeplink'
 import { Button, Label } from './ui'
 
 /**
@@ -18,7 +19,7 @@ export function ShareRow({ slug, title }: { slug: string; title: string }) {
   const share = async () => {
     const origin = typeof window !== 'undefined' ? window.location.origin : ''
     const url = `${origin}/c/${slug}`
-    const deeplink = `nimiqpay://miniapp?url=${encodeURIComponent(url)}`
+    const deeplink = miniAppDeeplink(url)
     const text = `${title} on Rezulv · ${deeplink}`
 
     // navigator.share is unavailable on the plain-http dev URL, and clipboard

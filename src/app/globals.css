@@ -169,15 +169,7 @@ body {
   border: 1px solid var(--color-line);
 }
 
-/*
-  A returning visitor never sees the splash, and never sees it flash either.
-  The inline script sets this before first paint, so the element is hidden from
-  the very first frame rather than removed a moment later by React.
-*/
-:root[data-launched='1'] .app-launch,
-:root[data-welcomed='1'] .first-run-welcome {
-  display: none;
-}
+
 
 /*
   Which theme icon to show, decided from the same attribute the theme itself is

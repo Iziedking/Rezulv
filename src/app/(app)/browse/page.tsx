@@ -39,7 +39,7 @@ export default async function BrowsePage({
           one only shows where TopNav is hidden. */}
       <header className="px-4 pt-4 pb-4 lg:hidden">
         <div className="flex items-center justify-between gap-3">
-          <Link href="/" className="text-text" aria-label="Rezulv, home">
+          <Link href="/" className="text-text" aria-label="Rezulv, back to the landing page">
             <Logo size="sm" />
           </Link>
           <div className="flex shrink-0 items-center gap-2">
