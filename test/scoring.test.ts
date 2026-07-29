@@ -9,7 +9,6 @@ import {
   rankStandings,
   settle,
   xpFor,
-  type Standing,
 } from '../src/lib/scoring.ts'
 
 const START = new Date('2026-07-01T00:00:00Z')
@@ -81,17 +80,6 @@ describe('xpFor', () => {
     assert.equal(xpFor(1, 1), 10)
     assert.equal(xpFor(10, 7), 130)
   })
-})
-
-const standing = (over: Partial<Standing> & { userId: string }): Standing => ({
-  address: `NQ00 ${over.userId}`,
-  checkinCount: 0,
-  bestStreak: 0,
-  stakeConfirmed: true,
-  completed: false,
-  xp: 0,
-  rank: 0,
-  ...over,
 })
 
 describe('rankStandings', () => {
