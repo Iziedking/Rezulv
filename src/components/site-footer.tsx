@@ -27,7 +27,7 @@ export function SiteFooter() {
           <FooterCol
             heading="App"
             links={[
-              { href: '/', label: 'Browse' },
+              { href: '/browse', label: 'Browse' },
               { href: '/new', label: 'Host a challenge' },
               { href: '/me', label: 'Your runs' },
             ]}
