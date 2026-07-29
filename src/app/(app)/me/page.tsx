@@ -88,7 +88,7 @@ export default function ProfilePage() {
   return (
     <main className="mx-auto w-full flex-1 lg:max-w-[760px] lg:pt-8">
       <PageHeader
-        back={<BackButton />}
+        back={<BackButton fallback="/browse" />}
         title="You"
         subtitle="Your runs, your streaks, and what you are owed."
         right={

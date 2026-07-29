@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 export default function BrandPage() {
   return (
     <main className="wrap flex-1 py-14">
-      <BackButton />
+      <BackButton fallback="/browse" />
       <h1 className="display text-text mt-5 text-[34px] leading-none">Brand</h1>
       <p className="text-muted mt-3 max-w-[58ch] text-[15px] leading-relaxed">
         An <span className="text-text">R</span>{' '}whose leg does not stop. It descends the way any

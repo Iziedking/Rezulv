@@ -74,7 +74,7 @@ export default function NewChallengePage() {
   return (
     <main className="mx-auto w-full flex-1 lg:max-w-[680px] lg:pt-8">
       <PageHeader
-        back={<BackButton />}
+        back={<BackButton fallback="/browse" />}
         title="Host a challenge"
         subtitle="Set the goal, the length, and whether there is money on it."
       />

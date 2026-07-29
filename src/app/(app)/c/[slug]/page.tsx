@@ -43,7 +43,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
     // to the window edge would make every line too long to scan.
     <main className="mx-auto w-full flex-1 lg:max-w-[860px] lg:pt-8">
       <div className="px-5 pt-5">
-        <BackButton fallback="/" />
+        <BackButton fallback="/browse" />
       </div>
 
       <div className="px-5 pt-4">
