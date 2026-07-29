@@ -49,6 +49,10 @@ export const users = pgTable(
     xName: text('x_name'),
     xAvatarUrl: text('x_avatar_url'),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    xId: text('x_id'),
+    xHandle: text('x_handle'),
+    xName: text('x_name'),
+    xAvatar: text('x_avatar'),
   },
   (t) => [
     uniqueIndex('users_device_hash_idx').on(t.deviceHash),
