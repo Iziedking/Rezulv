@@ -25,6 +25,18 @@ function check(label: string, condition: boolean, detail?: unknown) {
   }
 }
 
+/**
+ * A parsed response body.
+ *
+ * This script's whole job is to assert against JSON whose shape it does not
+ * know until the server answers, and the assertions below are what actually
+ * checks that shape. Typing it here keeps that one decision in one place
+ * instead of spreading `any` through the file, and keeps the reads
+ * (`body?.data?.challenges`) legible.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type JsonBody = any
+
 /** A browser-ish cookie jar, so sessions behave the way they do in the app. */
 class Client {
   private cookies = new Map<string, string>()
@@ -32,7 +44,7 @@ class Client {
   async call(
     path: string,
     init?: { method?: string; body?: unknown },
-  ): Promise<{ status: number; body: any }> {
+  ): Promise<{ status: number; body: JsonBody }> {
     const headers: Record<string, string> = { 'content-type': 'application/json' }
     if (this.cookies.size > 0) {
       headers.cookie = [...this.cookies].map(([k, v]) => `${k}=${v}`).join('; ')
@@ -51,7 +63,7 @@ class Client {
     }
 
     const text = await response.text()
-    let body: any = null
+    let body: JsonBody = null
     try {
       body = JSON.parse(text)
     } catch {
@@ -213,7 +225,7 @@ async function main() {
 
   console.log('\nchallenge detail')
   const detail = await anon.call(`/api/challenges`)
-  const found = detail.body?.data?.challenges?.find((c: any) => c.slug === slug)
+  const found = detail.body?.data?.challenges?.find((c: JsonBody) => c.slug === slug)
   check('the new challenge appears in the feed', Boolean(found), slug)
   check('the participant is counted', found?.participantCount === 1, found?.participantCount)
   check('a free challenge shows no pot', found?.potLuna === '0', found?.potLuna)
@@ -275,7 +287,7 @@ async function main() {
   check('xp was earned', (me.body?.data?.totals?.xp ?? 0) > 0, me.body?.data?.totals)
   check(
     'the first check-in badge is earned',
-    me.body?.data?.badges?.find((b: any) => b.id === 'first-step')?.earned === true,
+    me.body?.data?.badges?.find((b: JsonBody) => b.id === 'first-step')?.earned === true,
   )
 
   console.log('\nnot found')
