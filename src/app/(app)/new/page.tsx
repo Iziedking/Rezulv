@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { BackButton } from '@/components/back-button'
 import { useNimiq } from '@/components/nimiq-provider'
+import { OpenInNimiqPay } from '@/components/open-in-nimiq-pay'
 import { Button, Card, ErrorNote, Identifier, Label, PageHeader, Pill } from '@/components/ui'
 import { api, ApiClientError } from '@/lib/client/api-client'
 
@@ -74,7 +75,7 @@ export default function NewChallengePage() {
   return (
     <main className="mx-auto w-full flex-1 lg:max-w-[680px] lg:pt-8">
       <PageHeader
-        back={<BackButton />}
+        back={<BackButton fallback="/browse" />}
         title="Host a challenge"
         subtitle="Set the goal, the length, and whether there is money on it."
       />
@@ -205,20 +206,18 @@ export default function NewChallengePage() {
                 </div>
               ) : (
                 <div className="mt-4">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={connectWallet}
-                    disabled={connecting || !insideNimiqPay}
-                  >
-                    {connecting ? 'Connecting…' : 'Connect Nimiq wallet'}
-                  </Button>
-                  {!insideNimiqPay ? (
-                    <p className="mt-2 text-[13px] leading-relaxed text-muted">
-                      Open Rezulv inside Nimiq Pay to connect a wallet. You can still host a free
-                      challenge from here.
-                    </p>
-                  ) : null}
+                  {insideNimiqPay ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={connectWallet}
+                      disabled={connecting}
+                    >
+                      {connecting ? 'Connecting…' : 'Connect Nimiq wallet'}
+                    </Button>
+                  ) : (
+                    <OpenInNimiqPay reason="An entry fee has to land somewhere, so hosting a paid challenge needs your wallet address first. Setting the fee to zero hosts a free challenge from right here, no wallet involved." />
+                  )}
                 </div>
               )}
             </Card>

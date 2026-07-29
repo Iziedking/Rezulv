@@ -11,7 +11,7 @@ import { cx } from './ui'
  */
 
 export const DESTINATIONS = [
-  { href: '/', label: 'Browse', match: (p: string) => p === '/' || p.startsWith('/c/') },
+  { href: '/browse', label: 'Browse', match: (p: string) => p.startsWith('/browse') || p.startsWith('/c/') },
   { href: '/new', label: 'Host', match: (p: string) => p === '/new' },
   { href: '/me', label: 'You', match: (p: string) => p === '/me' },
 ]

@@ -19,7 +19,9 @@ export function TopNav() {
   return (
     <header className="border-line bg-page/95 sticky top-0 z-30 hidden border-b backdrop-blur-sm lg:block">
       <div className="mx-auto flex w-full max-w-[1240px] items-center gap-10 px-8 py-4">
-        <Link href="/" className="text-text shrink-0" aria-label="Rezulv, home">
+        {/* Home is the landing page, not the feed. Tapping the wordmark is how
+            you get back to it. */}
+        <Link href="/" className="text-text shrink-0" aria-label="Rezulv, back to the landing page">
           <Logo size="sm" />
         </Link>
 

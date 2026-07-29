@@ -7,6 +7,7 @@ import { sendPayment, WalletError } from '@/lib/client/nimiq-client'
 import { lunaToNim } from '@/lib/scoring'
 import type { ChallengeDetail } from '@/lib/domain/challenges'
 import { useNimiq } from './nimiq-provider'
+import { OpenInNimiqPay } from './open-in-nimiq-pay'
 import { Button, Card, ErrorNote, Identifier, Label, Pill } from './ui'
 
 type JoinResult = {
@@ -173,10 +174,7 @@ export function ChallengeActions({ detail }: { detail: ChallengeDetail }) {
                   : 'Join, free'}
           </Button>
           {staked && !insideNimiqPay ? (
-            <p className="text-[13px] leading-relaxed text-muted">
-              Staked challenges need a wallet. Open Rezulv inside Nimiq Pay to join this one. You
-              can still browse and follow it here.
-            </p>
+            <OpenInNimiqPay reason="This challenge has an entry fee, so joining it moves real NIM and needs a wallet. Rezulv runs inside Nimiq Pay, where the wallet already is. Browsing and following work fine right here." />
           ) : null}
         </>
       ) : null}
@@ -212,9 +210,9 @@ export function ChallengeActions({ detail }: { detail: ChallengeDetail }) {
             </Button>
           </div>
           {!insideNimiqPay ? (
-            <p className="mt-3 text-[13px] leading-relaxed text-muted">
-              Open Rezulv inside Nimiq Pay to send the entry fee.
-            </p>
+            <div className="mt-3">
+              <OpenInNimiqPay reason="Sending the entry fee needs your wallet, which lives in Nimiq Pay. Your place is already held: the reference above stays valid, so you can pay from your phone and come back." />
+            </div>
           ) : null}
         </Card>
       ) : null}

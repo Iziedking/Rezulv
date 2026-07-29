@@ -7,6 +7,7 @@ import { sendPayment, WalletError } from '@/lib/client/nimiq-client'
 import { lunaToNim } from '@/lib/scoring'
 import type { ChallengeDetail } from '@/lib/domain/challenges'
 import { useNimiq } from './nimiq-provider'
+import { OpenInNimiqPay } from './open-in-nimiq-pay'
 import { Button, Card, ErrorNote, Identifier, Label, Pill } from './ui'
 
 interface PayoutRow {
@@ -132,6 +133,12 @@ export function HostSettlement({ detail }: { detail: ChallengeDetail }) {
         </Card>
       ) : (
         <div className="flex flex-col gap-3">
+          {/* Once above the list rather than inside every row: the answer is the
+              same for all of them, and repeating it per winner would bury the
+              amounts the host actually came here to read. */}
+          {!insideNimiqPay && rows.some((row) => row.status !== 'confirmed') ? (
+            <OpenInNimiqPay reason="Rezulv works out who is owed what, but it never moves your money for you. Paying the winners below is something you do from your own wallet in Nimiq Pay." />
+          ) : null}
           {rows.map((row) => (
             <Card key={row.id}>
               <div className="flex items-center justify-between gap-3">
