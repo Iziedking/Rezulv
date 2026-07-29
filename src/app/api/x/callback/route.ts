@@ -78,7 +78,7 @@ export const GET = handler(async (request: NextRequest) => {
   const [existing] = await db
     .select()
     .from(schema.users)
-    .where(eq(schema.users.xId, xUser.id))
+    .where(eq(schema.users.xUserId, xUser.id))
 
   if (existing && existing.id !== session.userId) {
     return redirect('taken')
@@ -88,10 +88,10 @@ export const GET = handler(async (request: NextRequest) => {
   await db
     .update(schema.users)
     .set({
-      xId: xUser.id,
+      xUserId: xUser.id,
       xHandle: xUser.username,
       xName: xUser.name,
-      xAvatar: xUser.profile_image_url ?? null,
+      xAvatarUrl: xUser.profile_image_url ?? null,
     })
     .where(eq(schema.users.id, session.userId))
 
