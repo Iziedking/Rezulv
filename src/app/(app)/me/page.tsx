@@ -149,21 +149,26 @@ export default function ProfilePage() {
               ) : null}
             </>
           ) : (
-            <>
-              <p className="mt-2 text-[14px] leading-relaxed text-muted">
-                You only need a wallet for staked challenges, entry fees, and payouts. Free
-                challenges work without one.
-              </p>
-              <div className="mt-4">
-                {insideNimiqPay ? (
+            // Inside Nimiq Pay the button needs a line of context above it.
+            // Outside, the block below carries its own, and stacking both said
+            // the same thing twice in two adjacent paragraphs.
+            insideNimiqPay ? (
+              <>
+                <p className="mt-2 text-[14px] leading-relaxed text-muted">
+                  You only need a wallet for staked challenges, entry fees, and payouts. Free
+                  challenges work without one.
+                </p>
+                <div className="mt-4">
                   <Button onClick={connectWallet} disabled={connecting}>
                     {connecting ? 'Connecting…' : 'Connect Nimiq wallet'}
                   </Button>
-                ) : (
-                  <OpenInNimiqPay reason="Your wallet is what entry fees are paid from and what winnings are paid back to, and it lives in Nimiq Pay rather than in this browser." />
-                )}
+                </div>
+              </>
+            ) : (
+              <div className="mt-3">
+                <OpenInNimiqPay reason="Entry fees leave your wallet and winnings come back to it, and it lives in Nimiq Pay rather than in this browser. Free challenges work without one." />
               </div>
-            </>
+            )
           )}
         </Card>
 
