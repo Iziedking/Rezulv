@@ -52,3 +52,7 @@ yarn-error.log*
 next-env.d.ts
 
 .vercel
+
+# Brand kit font cache. Archivo is OFL licensed and fetched on demand by
+# scripts/render-brand.py; no need to carry a 640KB binary in the repo.
+/scripts/.fonts/

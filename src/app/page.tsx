@@ -15,6 +15,23 @@ export const metadata: Metadata = {
     description:
       'Put money behind a goal, check in daily, get paid when you finish. Every stake and payout is confirmed on the Nimiq chain.',
     type: 'website',
+    // Without this a shared link renders as bare text, which is a poor showing
+    // for a product whose whole distribution story is people passing it on.
+    images: [
+      {
+        url: '/brand/social/og-1200x630.png',
+        width: 1200,
+        height: 630,
+        alt: 'Rezulv. Results, not intentions. A Nimiq Pay Mini App.',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Rezulv · results, not intentions',
+    description:
+      'Put money behind a goal, check in daily, get paid when you finish. Every stake and payout is confirmed on the Nimiq chain.',
+    images: ['/brand/social/og-1200x630.png'],
   },
 }
 
