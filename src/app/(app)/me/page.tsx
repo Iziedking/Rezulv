@@ -230,7 +230,7 @@ export default function ProfilePage() {
                   title="You have not joined anything yet"
                   body="Find a challenge worth committing to. You can start with a free one."
                   action={
-                    <Link href="/">
+                    <Link href="/browse">
                       <Button>Browse challenges</Button>
                     </Link>
                   }
