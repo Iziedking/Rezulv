@@ -52,6 +52,7 @@ export default function ProfilePage() {
   const [error, setError] = useState<string | null>(null)
   const [name, setName] = useState('')
   const [savingName, setSavingName] = useState(false)
+  const [justSaved, setJustSaved] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -70,11 +71,27 @@ export default function ProfilePage() {
     }
   }, [wallet])
 
+  /**
+   * Whether the box differs from what is actually stored.
+   *
+   * The button used to stay live after a successful save, so the only way to
+   * find out whether a name had stuck was to press it again and watch nothing
+   * happen. Comparing against the loaded profile means the control reflects
+   * real state: pressable when there is a change to make, quiet when there is
+   * not.
+   */
+  const savedName = (me?.displayName ?? '').trim()
+  const nameChanged = name.trim() !== savedName
+
   const saveName = async () => {
     setSavingName(true)
+    setError(null)
     try {
-      await setDisplayName(name.trim())
-      setMe((prev) => (prev ? { ...prev, displayName: name.trim() } : prev))
+      const next = name.trim()
+      await setDisplayName(next)
+      setMe((prev) => (prev ? { ...prev, displayName: next } : prev))
+      setJustSaved(true)
+      setTimeout(() => setJustSaved(false), 2000)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not save that name.')
     } finally {
@@ -115,9 +132,9 @@ export default function ProfilePage() {
               className="w-auto px-5"
               variant="ghost"
               onClick={saveName}
-              disabled={savingName || !name.trim()}
+              disabled={savingName || !name.trim() || !nameChanged}
             >
-              {savingName ? 'Saving' : 'Save'}
+              {savingName ? 'Saving' : justSaved && !nameChanged ? 'Saved' : 'Save'}
             </Button>
           </div>
         </Card>

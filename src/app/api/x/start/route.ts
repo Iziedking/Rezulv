@@ -11,14 +11,19 @@ const CLIENT_ID = process.env.X_CLIENT_ID
 const REDIRECT_URI = process.env.X_REDIRECT_URI
 
 export const GET = handler(async () => {
-  if (!CLIENT_ID || !REDIRECT_URI) {
-    return NextResponse.redirect(new URL('/me?x=unconfigured', process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'))
-  }
+  /**
+   * Back to the profile. Relative on purpose, for the reasons in the callback:
+   * this used to fall back to a hardcoded `http://localhost:3000` and sent
+   * production users to their own machine. The browser resolves a relative
+   * `Location` against the URL it just asked for, which is always right.
+   */
+  const back = (status: string) =>
+    new NextResponse(null, { status: 303, headers: { Location: `/me?x=${status}` } })
+
+  if (!CLIENT_ID || !REDIRECT_URI) return back('unconfigured')
 
   const session = await readSession()
-  if (!session) {
-    return NextResponse.redirect(new URL('/me?x=nosession', process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'))
-  }
+  if (!session) return back('nosession')
 
   // Generate PKCE code verifier and challenge
   const verifier = crypto.randomUUID().replace(/-/g, '') + crypto.randomUUID().replace(/-/g, '')
