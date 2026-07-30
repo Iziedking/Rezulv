@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { errors, handler, ok, readBody } from '@/lib/api'
 import { db, schema } from '@/lib/db'
 import { normalizeAddress } from '@/lib/nimiq/address'
+import { challengeNetwork } from '@/lib/nimiq/network'
 import { verifyOutgoingPayout } from '@/lib/nimiq/verify'
 import { currentUser } from '@/lib/session'
 
@@ -56,6 +57,9 @@ export const POST = handler(
       expectedTo: payout.toAddress,
       expectedMemo: payout.memo,
       minValueLuna: BigInt(payout.amountLuna),
+      // The challenge's chain, so a payout is proved on the chain the pot was
+      // actually staked on.
+      network: challengeNetwork(challenge.network),
     })
 
     if (result.status === 'failed') {

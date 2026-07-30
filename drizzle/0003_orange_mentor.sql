@@ -1,0 +1,1 @@
+ALTER TABLE "challenges" ADD COLUMN "network" text DEFAULT 'test' NOT NULL;

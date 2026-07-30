@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { errors, handler, ok, readBody } from '@/lib/api'
 import { db, schema } from '@/lib/db'
 import { normalizeAddress } from '@/lib/nimiq/address'
+import { challengeNetwork } from '@/lib/nimiq/network'
 import { verifyIncomingPayment } from '@/lib/nimiq/verify'
 import { currentUser } from '@/lib/session'
 
@@ -63,6 +64,9 @@ export const POST = handler(
       expectedTo: challenge.hostAddress,
       expectedMemo: participant.stakeMemo,
       minValueLuna: BigInt(challenge.stakeLuna),
+      // The challenge's own chain, never the payer's current view. Otherwise
+      // switching to testnet would let a mainnet entry be paid in free coins.
+      network: challengeNetwork(challenge.network),
     })
 
     if (result.status === 'failed') {

@@ -15,6 +15,20 @@
       "when": 1785270579969,
       "tag": "0001_hot_doctor_octopus",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1785395075402,
+      "tag": "0002_past_aaron_stack",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1785397087233,
+      "tag": "0003_orange_mentor",
+      "breakpoints": true
     }
   ]
 }

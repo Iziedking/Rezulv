@@ -85,11 +85,19 @@ function toView(
   }
 }
 
-export async function listChallenges(filter?: { category?: string; status?: string }) {
+export async function listChallenges(filter?: {
+  category?: string
+  status?: string
+  /** Which chain's challenges to show. Omitted means both, which only the health check wants. */
+  network?: string
+}) {
   const now = new Date()
   const where = [
     filter?.category ? eq(schema.challenges.category, filter.category) : undefined,
     filter?.status ? eq(schema.challenges.status, filter.status) : undefined,
+    // Without this the two chains share one feed, and a testnet challenge with
+    // a free-money pot sits next to a mainnet one worth real NIM.
+    filter?.network ? eq(schema.challenges.network, filter.network) : undefined,
   ].filter(Boolean)
 
   const rows = await db

@@ -101,17 +101,36 @@ if (!x.enabled && process.env.NODE_ENV === 'production') {
 /** networkId returned by the Nimiq RPC, checked on every transaction we trust. */
 const NETWORK_ID = { test: 5, main: 24 } as const
 
+/** Both chains, always available, so a request can pick one at run time. */
+const NETWORKS = {
+  test: { networkId: NETWORK_ID.test, rpcUrls: env.NIMIQ_RPC_URLS_TEST },
+  main: { networkId: NETWORK_ID.main, rpcUrls: env.NIMIQ_RPC_URLS_MAIN },
+} as const
+
 export const config = {
   databaseUrl: env.DATABASE_URL,
   sessionSecret: env.SESSION_SECRET,
   nimiq: {
+    /**
+     * The network a visitor gets when they have not chosen one.
+     *
+     * Both chains are wired now, so this is only a starting point rather than
+     * the single network the whole deployment runs on.
+     */
     network: env.NEXT_PUBLIC_NIMIQ_NETWORK,
     networkId: NETWORK_ID[env.NEXT_PUBLIC_NIMIQ_NETWORK],
     rpcUrls:
       env.NEXT_PUBLIC_NIMIQ_NETWORK === 'main' ? env.NIMIQ_RPC_URLS_MAIN : env.NIMIQ_RPC_URLS_TEST,
     minConfirmations: env.NIMIQ_MIN_CONFIRMATIONS,
+    networks: NETWORKS,
   },
   x,
 } as const
+
+export type NimiqNetwork = keyof typeof NETWORKS
+
+export function isNimiqNetwork(value: unknown): value is NimiqNetwork {
+  return value === 'test' || value === 'main'
+}
 
 export type Config = typeof config

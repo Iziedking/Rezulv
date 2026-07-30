@@ -1,5 +1,5 @@
 import 'server-only'
-import { config } from '@/lib/config'
+import { config, type NimiqNetwork } from '@/lib/config'
 
 /**
  * Server-side Nimiq JSON-RPC client.
@@ -47,15 +47,23 @@ const RETRYABLE_STATUS = new Set([408, 425, 429, 500, 502, 503, 504])
 const MAX_ATTEMPTS_PER_URL = 2
 const REQUEST_TIMEOUT_MS = 8_000
 
-let preferredUrl: string | null = null
+/**
+ * Last known-good endpoint, per network.
+ *
+ * Kept per network rather than as one value, because the two chains have
+ * separate nodes: a healthy testnet endpoint says nothing about mainnet, and
+ * sharing one slot would have each network repeatedly demoting the other's.
+ */
+const preferred: Partial<Record<NimiqNetwork, string>> = {}
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 /** Endpoints in try-order, with the last known-good one moved to the front. */
-function endpoints(): string[] {
-  const all = config.nimiq.rpcUrls
-  if (!preferredUrl || !all.includes(preferredUrl)) return all
-  return [preferredUrl, ...all.filter((u) => u !== preferredUrl)]
+function endpoints(network: NimiqNetwork): string[] {
+  const all = config.nimiq.networks[network].rpcUrls
+  const best = preferred[network]
+  if (!best || !all.includes(best)) return [...all]
+  return [best, ...all.filter((u) => u !== best)]
 }
 
 async function callOnce<T>(url: string, method: string, params: unknown[]): Promise<T> {
@@ -98,14 +106,18 @@ async function callOnce<T>(url: string, method: string, params: unknown[]): Prom
   }
 }
 
-async function rpc<T>(method: string, params: unknown[] = []): Promise<T> {
+async function rpc<T>(
+  method: string,
+  params: unknown[] = [],
+  network: NimiqNetwork = config.nimiq.network,
+): Promise<T> {
   let lastError: unknown
 
-  for (const url of endpoints()) {
+  for (const url of endpoints(network)) {
     for (let attempt = 0; attempt < MAX_ATTEMPTS_PER_URL; attempt++) {
       try {
         const out = await callOnce<T>(url, method, params)
-        preferredUrl = url
+        preferred[network] = url
         return out
       } catch (err) {
         lastError = err
@@ -118,21 +130,31 @@ async function rpc<T>(method: string, params: unknown[] = []): Promise<T> {
       }
     }
     // Whichever node we just gave up on should not stay preferred.
-    if (preferredUrl === url) preferredUrl = null
+    if (preferred[network] === url) delete preferred[network]
   }
 
   throw lastError instanceof Error
     ? lastError
-    : new NimiqRpcError(`${method} failed against every configured endpoint`)
+    : new NimiqRpcError(`${method} failed against every configured ${network} endpoint`)
 }
 
+/**
+ * Every call takes the network explicitly, defaulting to the deployment's own.
+ *
+ * Callers on the money path are expected to pass the network the challenge was
+ * created on rather than the one the reader happens to be browsing, so a
+ * payment is always checked against the chain it claims to be on.
+ */
 export const nimiqRpc = {
-  getBlockNumber: () => rpc<number>('getBlockNumber'),
+  getBlockNumber: (network?: NimiqNetwork) => rpc<number>('getBlockNumber', [], network),
 
   /** Returns null when the node has never seen the hash, rather than throwing. */
-  async getTransactionByHash(hash: string): Promise<NimiqTransaction | null> {
+  async getTransactionByHash(
+    hash: string,
+    network?: NimiqNetwork,
+  ): Promise<NimiqTransaction | null> {
     try {
-      return await rpc<NimiqTransaction>('getTransactionByHash', [hash])
+      return await rpc<NimiqTransaction>('getTransactionByHash', [hash], network)
     } catch (err) {
       if (err instanceof NimiqRpcError) return null
       throw err
@@ -143,9 +165,17 @@ export const nimiqRpc = {
    * Note the three-parameter signature. Passing two returns -32602 Invalid
    * params, which cost a while to work out, so it is pinned here.
    */
-  async getTransactionsByAddress(address: string, max = 100): Promise<NimiqTransaction[]> {
+  async getTransactionsByAddress(
+    address: string,
+    max = 100,
+    network?: NimiqNetwork,
+  ): Promise<NimiqTransaction[]> {
     try {
-      const out = await rpc<NimiqTransaction[]>('getTransactionsByAddress', [address, max, null])
+      const out = await rpc<NimiqTransaction[]>(
+        'getTransactionsByAddress',
+        [address, max, null],
+        network,
+      )
       return Array.isArray(out) ? out : []
     } catch (err) {
       if (err instanceof NimiqRpcError) return []
@@ -154,10 +184,16 @@ export const nimiqRpc = {
   },
 
   /** Exposed for the health endpoint so a judge can see the chain link is live. */
-  async health(): Promise<{ ok: boolean; blockNumber?: number; endpoint?: string; error?: string }> {
+  async health(
+    network: NimiqNetwork = config.nimiq.network,
+  ): Promise<{ ok: boolean; blockNumber?: number; endpoint?: string; error?: string }> {
     try {
-      const blockNumber = await rpc<number>('getBlockNumber')
-      return { ok: true, blockNumber, endpoint: preferredUrl ?? config.nimiq.rpcUrls[0] }
+      const blockNumber = await rpc<number>('getBlockNumber', [], network)
+      return {
+        ok: true,
+        blockNumber,
+        endpoint: preferred[network] ?? config.nimiq.networks[network].rpcUrls[0],
+      }
     } catch (err) {
       return { ok: false, error: err instanceof Error ? err.message : 'unknown rpc failure' }
     }

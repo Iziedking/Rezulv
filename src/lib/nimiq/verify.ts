@@ -1,5 +1,5 @@
 import 'server-only'
-import { config } from '@/lib/config'
+import { config, type NimiqNetwork } from '@/lib/config'
 import { normalizeAddress } from './address'
 import { transactionCarriesMemo } from './memo'
 import { nimiqRpc, type NimiqTransaction } from './rpc'
@@ -51,13 +51,14 @@ async function locate(args: {
   hint: string | null
   expectedTo: string
   expectedMemo: string
+  network: NimiqNetwork
 }): Promise<NimiqTransaction | null> {
   if (args.hint && looksLikeTxHash(args.hint)) {
-    const byHash = await nimiqRpc.getTransactionByHash(args.hint.trim())
+    const byHash = await nimiqRpc.getTransactionByHash(args.hint.trim(), args.network)
     if (byHash) return byHash
   }
 
-  const recent = await nimiqRpc.getTransactionsByAddress(args.expectedTo, 100)
+  const recent = await nimiqRpc.getTransactionsByAddress(args.expectedTo, 100, args.network)
   return recent.find((tx) => transactionCarriesMemo(tx.recipientData, args.expectedMemo)) ?? null
 }
 
@@ -67,6 +68,12 @@ export async function verifyIncomingPayment(args: {
   expectedTo: string
   expectedMemo: string
   minValueLuna: bigint
+  /**
+   * The chain this payment must be on: the challenge's own network, not the
+   * viewer's. Required rather than defaulted, so a new call site cannot quietly
+   * verify a mainnet pot against testnet.
+   */
+  network: NimiqNetwork
 }): Promise<VerifyResult> {
   const transaction = await locate(args)
 
@@ -82,11 +89,12 @@ export async function verifyIncomingPayment(args: {
   // transaction entirely" before the things that mean "right transaction,
   // just not settled yet".
 
-  if (transaction.networkId !== config.nimiq.networkId) {
+  const expectedNetworkId = config.nimiq.networks[args.network].networkId
+  if (transaction.networkId !== expectedNetworkId) {
     return {
       status: 'failed',
       code: 'wrong_network',
-      message: `That payment is on network ${transaction.networkId}, but Rezulv is running on ${config.nimiq.network}.`,
+      message: `That payment is on network ${transaction.networkId}, but this challenge is on Nimiq ${args.network}net.`,
       transaction,
     }
   }
@@ -150,6 +158,7 @@ export async function verifyOutgoingPayout(args: {
   expectedTo: string
   expectedMemo: string
   minValueLuna: bigint
+  network: NimiqNetwork
 }): Promise<VerifyResult> {
   return verifyIncomingPayment(args)
 }
