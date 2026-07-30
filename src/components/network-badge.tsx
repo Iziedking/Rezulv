@@ -1,4 +1,4 @@
-import { config } from '@/lib/config'
+import { viewerNetwork } from '@/lib/nimiq/network'
 import { Pill } from './ui'
 
 /**
@@ -6,9 +6,12 @@ import { Pill } from './ui'
  *
  * A demo running on testnet that looks like mainnet is a lie by omission, and
  * one a judge would be right to mark down. So it says so.
+ *
+ * Reads the viewer's chosen network rather than the deployment default, since
+ * both chains are live and the badge is worthless if it shows the wrong one.
  */
-export function NetworkBadge() {
-  const testnet = config.nimiq.network === 'test'
+export async function NetworkBadge() {
+  const testnet = (await viewerNetwork()) === 'test'
   return (
     // A dot and one word on a phone, the full label from sm up. At full size
     // this was wider than the wordmark it sits beside, which made the network

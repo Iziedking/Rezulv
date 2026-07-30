@@ -5,6 +5,7 @@ import { NetworkBadge } from '@/components/network-badge'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { Button, Empty, Label } from '@/components/ui'
 import { CATEGORIES, listChallenges } from '@/lib/domain/challenges'
+import { viewerNetwork } from '@/lib/nimiq/network'
 import { lunaToNim } from '@/lib/scoring'
 
 export const dynamic = 'force-dynamic'
@@ -28,7 +29,10 @@ export default async function BrowsePage({
 }) {
   const { category } = await searchParams
   const active = category && CATEGORIES.includes(category as never) ? category : undefined
-  const challenges = await listChallenges({ category: active })
+  // Scoped to the chain this visitor is on, so testnet play money and mainnet
+  // pots never share a feed.
+  const network = await viewerNetwork()
+  const challenges = await listChallenges({ category: active, network })
 
   const open = challenges.filter((c) => !c.hasEnded).length
   const pot = challenges.reduce((sum, c) => sum + BigInt(c.potLuna), 0n)

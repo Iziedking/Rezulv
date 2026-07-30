@@ -3,6 +3,7 @@ import { handler, ok } from '@/lib/api'
 import { db, schema } from '@/lib/db'
 import { formatAddress } from '@/lib/nimiq/address'
 import { badgesFor, bestStreak, dayIndexFor, currentStreak, xpFor } from '@/lib/scoring'
+import { viewerNetwork } from '@/lib/nimiq/network'
 import { currentUser } from '@/lib/session'
 
 export const runtime = 'nodejs'
@@ -20,6 +21,7 @@ export const GET = handler(async () => {
   if (!user) {
     return ok({
       signedIn: false,
+      network: await viewerNetwork(),
       displayName: null,
       x: null,
       wallet: null,
@@ -98,6 +100,9 @@ export const GET = handler(async () => {
 
   return ok({
     signedIn: true,
+    // Which chain this device is browsing, so the profile can show the switch
+    // without a second round trip.
+    network: await viewerNetwork(),
     displayName: user.displayName,
     // Present only after a completed OAuth round trip, so the client can treat
     // it as proven rather than claimed.

@@ -4,6 +4,7 @@ import { db, schema } from '@/lib/db'
 import { CATEGORIES, PAYOUT_RULES, listChallenges, slugify } from '@/lib/domain/challenges'
 import { isValidAddress, normalizeAddress } from '@/lib/nimiq/address'
 import { nimToLuna } from '@/lib/scoring'
+import { viewerNetwork } from '@/lib/nimiq/network'
 import { currentUser, currentWallet } from '@/lib/session'
 
 export const runtime = 'nodejs'
@@ -18,7 +19,8 @@ export const GET = handler(async (request: Request) => {
     return errors.conflict(`Unknown category: ${category}`)
   }
 
-  return ok({ challenges: await listChallenges({ category, status }) })
+  const network = await viewerNetwork()
+  return ok({ challenges: await listChallenges({ category, status, network }), network })
 })
 
 const createSchema = z
@@ -78,6 +80,8 @@ export const POST = handler(async (request: Request) => {
       title: data.title,
       description: data.description,
       category: data.category,
+      // Stamped from the host's current view, once, and never changed after.
+      network: await viewerNetwork(),
       hostUserId: user.id,
       hostAddress: stakeLuna > 0n && wallet ? normalizeAddress(wallet.address) : null,
       stakeLuna: stakeLuna.toString(),

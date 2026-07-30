@@ -6,8 +6,10 @@ import { useSearchParams } from 'next/navigation'
 import { Avatar } from '@/components/avatar'
 import { BackButton } from '@/components/back-button'
 import { ConnectX, type XIdentity } from '@/components/connect-x'
+import { FaucetButton } from '@/components/faucet-button'
 import { LogoLoader } from '@/components/logo-loader'
 import { useNimiq } from '@/components/nimiq-provider'
+import { NetworkSwitch } from '@/components/network-switch'
 import { OpenInNimiqPay } from '@/components/open-in-nimiq-pay'
 import { StreakGrid } from '@/components/streak-grid'
 import { BONE, CATEGORY_LABEL, MEADOW, MOSS, SAGE_TINT, toneAt } from '@/components/tones'
@@ -35,6 +37,7 @@ interface Run {
 
 interface Me {
   signedIn: boolean
+  network: 'test' | 'main'
   displayName: string | null
   x: XIdentity | null
   wallet: { address: string; verified: boolean; verifiedVia: string | null } | null
@@ -141,6 +144,10 @@ export default function ProfilePage() {
 
         <ConnectX x={me?.x ?? null} status={searchParams.get('x') ?? undefined} />
 
+        {/* Only once the profile has loaded, so the control never shows the
+            wrong network for a moment and invites a tap that undoes itself. */}
+        {me ? <NetworkSwitch current={me.network} /> : null}
+
         <Card>
           <div className="flex items-center justify-between gap-3">
             <Label>Nimiq wallet</Label>
@@ -164,6 +171,8 @@ export default function ProfilePage() {
                   automatically the first time you stake, because the chain names the sender.
                 </p>
               ) : null}
+              {/* Renders nothing on mainnet; it gates itself. */}
+              <FaucetButton network={me?.network ?? "test"} />
             </>
           ) : (
             // Inside Nimiq Pay the button needs a line of context above it.

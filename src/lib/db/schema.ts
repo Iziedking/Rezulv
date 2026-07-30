@@ -48,6 +48,15 @@ export const users = pgTable(
     xHandle: text('x_handle'),
     xName: text('x_name'),
     xAvatarUrl: text('x_avatar_url'),
+    /**
+     * When this device last drew from the testnet faucet.
+     *
+     * Only a cooldown, not an entitlement: the public faucet imposes no limit
+     * of its own, so this exists to stop one person hammering a button that
+     * makes an outbound request on our behalf. Testnet only, and it is a
+     * device rather than a person, so it is a speed bump rather than a control.
+     */
+    faucetClaimedAt: timestamp('faucet_claimed_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [
@@ -92,6 +101,19 @@ export const challenges = pgTable(
     title: text('title').notNull(),
     description: text('description').notNull(),
     category: text('category').notNull(), // fitness | learning | finance | wellness | productivity
+    /**
+     * Which chain this challenge lives on: 'test' or 'main'.
+     *
+     * Stamped when the challenge is created and never changed, because it is
+     * what every payment on this challenge is verified against. Reading the
+     * viewer's current network preference instead would be a hole: someone
+     * could switch to testnet and settle a mainnet pot with free coins. The
+     * viewer's choice decides what they see; this decides what counts.
+     *
+     * Existing rows are backfilled to 'test', which is the only network the
+     * app has ever run on.
+     */
+    network: text('network').default('test').notNull(),
     hostUserId: uuid('host_user_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
