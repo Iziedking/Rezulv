@@ -325,22 +325,3 @@ window edge.
 
 Card columns are tied to `lg` rather than `md` on purpose: the width cap only
 lifts at `lg`, so going two-up earlier would split 560px into two 270px cards.
-
-## Known limits
-
-Stated rather than papered over:
-
-- **Check-ins are self-reported.** One per day, and the day index is computed from
-  the server clock and the challenge's start time, so a client cannot claim a day
-  it is not. There is no photo proof or device integration yet, and the UI says as
-  much.
-- **Hosts can default.** See the trust model above. Rezulv makes it visible; it
-  cannot make it impossible.
-- **Message-signature framing is not fully pinned.** The Mini App docs do not
-  specify the exact framing Nimiq Pay signs, so verification tries the plausible
-  encodings and marks an address verified only if one checks out. Address
-  derivation from the public key is exact either way, and a stake payment proves
-  ownership regardless.
-- **USDT on Polygon is not wired up yet.** The path is documented (chain `0x89`,
-  contract `0xc2132D05...`, 6 decimals via `window.ethereum`) but stakes are NIM
-  only today.

@@ -103,11 +103,11 @@ export default async function BrowsePage({
 
       <div className="wrap">
         <nav className="no-scrollbar flex gap-2 overflow-x-auto pb-4 lg:pb-6">
-          <CategoryChip href="/" label="All" active={!active} />
+          <CategoryChip href="/browse" label="All" active={!active} />
           {CATEGORIES.map((c) => (
             <CategoryChip
               key={c}
-              href={`/?category=${c}`}
+              href={`/browse?category=${c}`}
               label={CATEGORY_LABEL[c]}
               active={active === c}
             />
